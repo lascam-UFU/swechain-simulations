@@ -1,0 +1,551 @@
+{
+  "auctions_total": 23,
+  "bids_total": 6,
+  "auctions_with_any_bids": 3,
+  "completed_auctions": 3,
+  "completion_rate": 0.13043478260869565,
+  "auctions_with_bids_rate": 0.13043478260869565,
+  "total_outsourcing_cost": 30,
+  "mean_cost_per_completed_task": 10,
+  "winning_price_min": 10,
+  "winning_price_max": 10,
+  "winning_price_median": 10,
+  "winning_price_std": 0,
+  "winning_price_cv": 0,
+  "winning_prices": [
+    10,
+    10,
+    10
+  ],
+  "mean_bids_per_auction": 0.2608695652173913,
+  "mean_bids_per_completed_auction": 1.3333333333333333,
+  "auctions_single_bid": 2,
+  "auctions_multi_bid": 1,
+  "share_single_bid": 0.6666666666666666,
+  "share_multi_bid": 0.3333333333333333,
+  "mean_best_second_gap": 1,
+  "mean_best_second_ratio": 1.1,
+  "bids_per_auction": [
+    0,
+    2,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "distinct_bidders": 3,
+  "distinct_winning_bidders": 3,
+  "unique_bidder_auction_pairs": 6,
+  "mean_distinct_bidders_per_auction": 0.17391304347826086,
+  "mean_auctions_bid_per_bidder": 2,
+  "mean_auctions_won_per_winning_bidder": 1,
+  "share_of_bidders_with_wins": 1,
+  "revenue_gini": 0,
+  "revenue_hhi": 0.3333333333333333,
+  "top1_revenue_share": 0.3333333333333333,
+  "top3_revenue_share": 1,
+  "top5_revenue_share": 1,
+  "auction_micro": [
+    {
+      "auction_id": "",
+      "has_bids": false,
+      "has_winner": true,
+      "completed_auction": false,
+      "num_bids": 0,
+      "num_distinct_bidders": 0,
+      "winner_address": "bidder",
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "1",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 10,
+      "second_best_price": 11,
+      "best_second_gap": 1,
+      "best_second_ratio": 1.1,
+      "num_bids": 2,
+      "num_distinct_bidders": 2,
+      "has_second_distinct_bid": true
+    },
+    {
+      "auction_id": "2",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 10,
+      "num_bids": 1,
+      "num_distinct_bidders": 1,
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "3",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 10,
+      "num_bids": 1,
+      "num_distinct_bidders": 1,
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "4",
+      "has_bids": false,
+      "has_winner": false,
+      "completed_auction": false,
+      "num_bids": 0,
+      "num_distinct_bidders": 0,
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "5",
+      "has_bids": false,
+      "has_winner": false,
+      "completed_auction": false,
+      "num_bids": 0,
+      "num_distinct_bidders": 0,
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "6",
+      "has_bids": false,
+      "has_winner": false,
+      "completed_auction": false,
+      "num_bids": 0,
+      "num_distinct_bidders": 0,
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "7",
+      "has_bids": false,
+      "has_winner": false,
+      "completed_auction": false,
+      "num_bids": 0,
+      "num_distinct_bidders": 0,
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "8",
+      "has_bids": false,
+      "has_winner": false,
+      "completed_auction": false,
+      "num_bids": 0,
+      "num_distinct_bidders": 0,
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "9",
+      "has_bids": false,
+      "has_winner": false,
+      "completed_auction": false,
+      "num_bids": 0,
+      "num_distinct_bidders": 0,
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "10",
+      "has_bids": false,
+      "has_winner": false,
+      "completed_auction": false,
+      "num_bids": 0,
+      "num_distinct_bidders": 0,
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "11",
+      "has_bids": false,
+      "has_winner": false,
+      "completed_auction": false,
+      "num_bids": 0,
+      "num_distinct_bidders": 0,
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "12",
+      "has_bids": false,
+      "has_winner": false,
+      "completed_auction": false,
+      "num_bids": 0,
+      "num_distinct_bidders": 0,
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "13",
+      "has_bids": false,
+      "has_winner": false,
+      "completed_auction": false,
+      "num_bids": 0,
+      "num_distinct_bidders": 0,
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "14",
+      "has_bids": false,
+      "has_winner": false,
+      "completed_auction": false,
+      "num_bids": 0,
+      "num_distinct_bidders": 0,
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "15",
+      "has_bids": false,
+      "has_winner": false,
+      "completed_auction": false,
+      "num_bids": 0,
+      "num_distinct_bidders": 0,
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "16",
+      "has_bids": false,
+      "has_winner": false,
+      "completed_auction": false,
+      "num_bids": 0,
+      "num_distinct_bidders": 0,
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "17",
+      "has_bids": false,
+      "has_winner": false,
+      "completed_auction": false,
+      "num_bids": 0,
+      "num_distinct_bidders": 0,
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "18",
+      "has_bids": false,
+      "has_winner": false,
+      "completed_auction": false,
+      "num_bids": 0,
+      "num_distinct_bidders": 0,
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "19",
+      "has_bids": false,
+      "has_winner": false,
+      "completed_auction": false,
+      "num_bids": 0,
+      "num_distinct_bidders": 0,
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "20",
+      "has_bids": false,
+      "has_winner": false,
+      "completed_auction": false,
+      "num_bids": 0,
+      "num_distinct_bidders": 0,
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "21",
+      "has_bids": false,
+      "has_winner": false,
+      "completed_auction": false,
+      "num_bids": 0,
+      "num_distinct_bidders": 0,
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "22",
+      "has_bids": false,
+      "has_winner": false,
+      "completed_auction": false,
+      "num_bids": 0,
+      "num_distinct_bidders": 0,
+      "has_second_distinct_bid": false
+    }
+  ],
+  "bid_micro": [
+    {
+      "auction_id": "0",
+      "bidder": "cosmos1f25n7wuhqfsepn762j3lrds2gva4k2x4txfrms",
+      "price": 10,
+      "is_winning": true
+    },
+    {
+      "auction_id": "1",
+      "bidder": "cosmos1n3erev24my0lvxckakgydykh99cgrhxnp4chsr",
+      "price": 10,
+      "is_winning": true
+    },
+    {
+      "auction_id": "2",
+      "bidder": "cosmos1hfrpy5zfgehx53z33l8vx53zkvszjvznd052h2",
+      "price": 10,
+      "is_winning": true
+    },
+    {
+      "auction_id": "0",
+      "bidder": "cosmos1hfrpy5zfgehx53z33l8vx53zkvszjvznd052h2",
+      "price": 11,
+      "is_winning": false
+    },
+    {
+      "auction_id": "1",
+      "bidder": "cosmos1hfrpy5zfgehx53z33l8vx53zkvszjvznd052h2",
+      "price": 11,
+      "is_winning": false
+    },
+    {
+      "auction_id": "3",
+      "bidder": "cosmos1f25n7wuhqfsepn762j3lrds2gva4k2x4txfrms",
+      "price": 10,
+      "is_winning": true
+    }
+  ],
+  "raw_auctions": [
+    {
+      "id": "",
+      "issue": "finalizing",
+      "description": "Closing auction 0",
+      "status": "closed",
+      "winner": "bidder",
+      "creator": "cosmos1n3erev24my0lvxckakgydykh99cgrhxnp4chsr"
+    },
+    {
+      "id": "1",
+      "issue": "[LC-1] Two Sum — Easy — Tags:Array,Hash Table",
+      "description": "{\"leetcode_id\":\"1\",\"slug\":\"two-sum\",\"title\":\"Two Sum\",\"difficulty\":\"Easy\",\"tags\":[\"Array\",\"Hash Table\"],\"summary\":\"Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.\",\"problem_url\":\"https://leetcode.com/problems/two-sum\",\"owner\":\"cosmos1vetd994dkf6d4t9xdq84cxkl5h26p5d57y2mmf\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos1vetd994dkf6d4t9xdq84cxkl5h26p5d57y2mmf"
+    },
+    {
+      "id": "2",
+      "issue": "[LC-1] Two Sum — Easy — Tags:Array,Hash Table",
+      "description": "{\"leetcode_id\":\"1\",\"slug\":\"two-sum\",\"title\":\"Two Sum\",\"difficulty\":\"Easy\",\"tags\":[\"Array\",\"Hash Table\"],\"summary\":\"Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target. You may assume that each input would have exactly one solution, and you may not use the same element twice. You can return the answer in any order.\",\"problem_url\":\"https://leetcode.com/problems/two-sum\",\"owner\":\"cosmos1f25n7wuhqfsepn762j3lrds2gva4k2x4txfrms\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos1f25n7wuhqfsepn762j3lrds2gva4k2x4txfrms"
+    },
+    {
+      "id": "3",
+      "issue": "[LC-1] Two Sum — Easy — Tags:Array,Hash Table",
+      "description": "{\"leetcode_id\":\"1\",\"slug\":\"two-sum\",\"title\":\"Two Sum\",\"difficulty\":\"Easy\",\"tags\":[\"Array\",\"Hash Table\"],\"summary\":\"Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.\",\"problem_url\":\"https://leetcode.com/problems/two-sum\",\"owner\":\"cosmos1e7rtghwwcqm6exv8naaeu9t5y4ak79ms59w93n\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos1e7rtghwwcqm6exv8naaeu9t5y4ak79ms59w93n"
+    },
+    {
+      "id": "4",
+      "issue": "[LC-2] Add Two Numbers — Medium — Tags:Linked List,Math,Recursion",
+      "description": "{\"leetcode_id\":\"2\",\"slug\":\"add-two-numbers\",\"title\":\"Add Two Numbers\",\"difficulty\":\"Medium\",\"tags\":[\"Linked List\",\"Math\",\"Recursion\"],\"summary\":\"You are given two non-empty linked lists representing two non-negative integers. The digits are stored in reverse order, and each of their nodes contains a single digit. Add the two numbers and return the sum as a linked list.\",\"problem_url\":\"https://leetcode.com/problems/add-two-numbers\",\"owner\":\"cosmos1hfrpy5zfgehx53z33l8vx53zkvszjvznd052h2\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos1hfrpy5zfgehx53z33l8vx53zkvszjvznd052h2"
+    },
+    {
+      "id": "5",
+      "issue": "[LC-3] Longest Substring Without Repeating Characters — Medium — Tags:Hash Table,String,Sliding Window",
+      "description": "{\"leetcode_id\":\"3\",\"slug\":\"longest-substring-without-repeating-characters\",\"title\":\"Longest Substring Without Repeating Characters\",\"difficulty\":\"Medium\",\"tags\":[\"Hash Table\",\"String\",\"Sliding Window\"],\"summary\":\"Find length of longest substring without duplicate characters.\",\"problem_url\":\"https://leetcode.com/problems/longest-substring-without-repeating-characters\",\"owner\":\"cosmos1avu769nj50whckvfjlvelud30dgczg6u0nvnj5\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos1avu769nj50whckvfjlvelud30dgczg6u0nvnj5"
+    },
+    {
+      "id": "6",
+      "issue": "[LC-4] Median of Two Sorted Arrays — Hard — Tags:Array,Binary Search,Divide and Conquer",
+      "description": "{\"leetcode_id\":\"4\",\"slug\":\"median-of-two-sorted-arrays\",\"title\":\"Median of Two Sorted Arrays\",\"difficulty\":\"Hard\",\"tags\":[\"Array\",\"Binary Search\",\"Divide and Conquer\"],\"summary\":\"Given two sorted arrays nums1 and nums2 of size m and n respectively, return the median of the two sorted arrays. The overall run time complexity should be O(log (m+n)).\",\"problem_url\":\"https://leetcode.com/problems/median-of-two-sorted-arrays\",\"owner\":\"cosmos1ptlqt75cvz6swx6zvrucxxage4zsqz8qyygfan\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos1ptlqt75cvz6swx6zvrucxxage4zsqz8qyygfan"
+    },
+    {
+      "id": "7",
+      "issue": "[LC-1] Two Sum — Easy — Tags:Array,Hash Table",
+      "description": "{\"leetcode_id\":\"1\",\"slug\":\"two-sum\",\"title\":\"Two Sum\",\"difficulty\":\"Easy\",\"tags\":[\"Array\",\"Hash Table\"],\"summary\":\"Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.\",\"problem_url\":\"https://leetcode.com/problems/two-sum/\",\"owner\":\"cosmos1slreqff5e5fml8khsafhjlxzrjcdeyd6jn9cdf\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos1slreqff5e5fml8khsafhjlxzrjcdeyd6jn9cdf"
+    },
+    {
+      "id": "8",
+      "issue": "[LC-7] Reverse Integer — Medium — Tags:Math",
+      "description": "{\"leetcode_id\":\"7\",\"slug\":\"reverse-integer\",\"title\":\"Reverse Integer\",\"difficulty\":\"Medium\",\"tags\":[\"Math\"],\"summary\":\"Given a signed 32-bit integer x, return x with its digits reversed. If reversing x causes the value to go outside the signed 32-bit integer range [-231, 231 - 1], then return 0.\",\"problem_url\":\"https://leetcode.com/problems/reverse-integer\",\"owner\":\"cosmos12lyyushk430swqf3aeq8rj3kzlnndxktqlztzq\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos12lyyushk430swqf3aeq8rj3kzlnndxktqlztzq"
+    },
+    {
+      "id": "9",
+      "issue": "[LC-20] Valid Parentheses — Easy — Tags:String,Stack",
+      "description": "{\"leetcode_id\":\"20\",\"slug\":\"valid-parentheses\",\"title\":\"Valid Parentheses\",\"difficulty\":\"Easy\",\"tags\":[\"String\",\"Stack\"],\"summary\":\"Given a string s containing just the characters '(' ')' '{' '}' '[' ']' determine if the input string is valid. An input string is valid if open brackets are closed by the same type, in correct order, and every close bracket has a corresponding open bracket.\",\"problem_url\":\"https://leetcode.com/problems/valid-parentheses\",\"owner\":\"cosmos1n3erev24my0lvxckakgydykh99cgrhxnp4chsr\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos1n3erev24my0lvxckakgydykh99cgrhxnp4chsr"
+    },
+    {
+      "id": "10",
+      "issue": "[LC-15] 3Sum — Medium — Tags:Array,Two Pointers,Sorting",
+      "description": "{\"leetcode_id\":\"15\",\"slug\":\"3sum\",\"title\":\"3Sum\",\"difficulty\":\"Medium\",\"tags\":[\"Array\",\"Two Pointers\",\"Sorting\"],\"summary\":\"Given an integer array nums, return all the triplets [nums[i], nums[j], nums[k]] such that i != j, i != k, and j != k, and nums[i] + nums[j] + nums[k] == 0. Notice that the solution set must not contain duplicate triplets.\",\"problem_url\":\"https://leetcode.com/problems/3sum\",\"owner\":\"cosmos19lap23g3wpdf0wwu27gkn3gqg8g0fw7u7lurgh\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos19lap23g3wpdf0wwu27gkn3gqg8g0fw7u7lurgh"
+    },
+    {
+      "id": "11",
+      "issue": "[LC-11] Container With Most Water — Medium — Tags:Array,Two Pointers,Greedy",
+      "description": "{\"leetcode_id\":\"11\",\"slug\":\"container-with-most-water\",\"title\":\"Container With Most Water\",\"difficulty\":\"Medium\",\"tags\":[\"Array\",\"Two Pointers\",\"Greedy\"],\"summary\":\"You are given an integer array height of length n. There are n vertical lines drawn such that the two endpoints of the ith line are (i, 0) and (i, height[i]). Find two lines that together with the x-axis form a container, such that the container contains the most water. Return the maximum amount of water a container can store.\",\"problem_url\":\"https://leetcode.com/problems/container-with-most-water\",\"owner\":\"cosmos19ucrdsw40gegqxec54lpvrls4xeujkkq2tv4pe\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos1hfrpy5zfgehx53z33l8vx53zkvszjvznd052h2"
+    },
+    {
+      "id": "12",
+      "issue": "[LC-5] Longest Palindromic Substring — Medium — Tags:Two Pointers,String,Dynamic Programming",
+      "description": "{\"leetcode_id\":\"5\",\"slug\":\"longest-palindromic-substring\",\"title\":\"Longest Palindromic Substring\",\"difficulty\":\"Medium\",\"tags\":[\"Two Pointers\",\"String\",\"Dynamic Programming\"],\"summary\":\"Given a string s, return the longest palindromic substring in s.\",\"problem_url\":\"https://leetcode.com/problems/longest-palindromic-substring\",\"owner\":\"cosmos1n3erev24my0lvxckakgydykh99cgrhxnp4chsr\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos1n3erev24my0lvxckakgydykh99cgrhxnp4chsr"
+    },
+    {
+      "id": "13",
+      "issue": "[LC-2] Add Two Numbers — Medium — Tags:Linked List,Math,Recursion",
+      "description": "{\"leetcode_id\":\"2\",\"slug\":\"add-two-numbers\",\"title\":\"Add Two Numbers\",\"difficulty\":\"Medium\",\"tags\":[\"Linked List\",\"Math\",\"Recursion\"],\"summary\":\"You are given two non-empty linked lists representing two non-negative integers. The digits are stored in reverse order, and each of their nodes contains a single digit. Add the two numbers and return the sum as a linked list. You may assume the two numbers do not contain any leading zero, except the number 0 itself.\",\"problem_url\":\"https://leetcode.com/problems/add-two-numbers\",\"owner\":\"cosmos12lyyushk430swqf3aeq8rj3kzlnndxktqlztzq\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos12lyyushk430swqf3aeq8rj3kzlnndxktqlztzq"
+    },
+    {
+      "id": "14",
+      "issue": "[LC-108] Convert Sorted Array to Binary Search Tree — Easy — Tags:Array,Divide and Conquer,Tree,Binary Search Tree,Binary Tree",
+      "description": "{\"leetcode_id\":\"108\",\"slug\":\"convert-sorted-array-to-binary-search-tree\",\"title\":\"Convert Sorted Array to Binary Search Tree\",\"difficulty\":\"Easy\",\"tags\":[\"Array\",\"Divide and Conquer\",\"Tree\",\"Binary Search Tree\",\"Binary Tree\"],\"summary\":\"Given an integer array nums where the elements are sorted in ascending order, convert it to a height-balanced binary search tree.\",\"problem_url\":\"https://leetcode.com/problems/convert-sorted-array-to-binary-search-tree\",\"owner\":\"cosmos12h83fq4ctcrvlw0z0k2lpls9dd0plakc0c9ht2\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos12h83fq4ctcrvlw0z0k2lpls9dd0plakc0c9ht2"
+    },
+    {
+      "id": "15",
+      "issue": "[LC-6] Zigzag Conversion — Medium — Tags:String",
+      "description": "{\"leetcode_id\":\"6\",\"slug\":\"zigzag-conversion\",\"title\":\"Zigzag Conversion\",\"difficulty\":\"Medium\",\"tags\":[\"String\"],\"summary\":\"The string \\\"PAYPALISHIRING\\\" is written in a zigzag pattern on a given number of rows.\",\"problem_url\":\"https://leetcode.com/problems/zigzag-conversion\",\"owner\":\"cosmos1hfrpy5zfgehx53z33l8vx53zkvszjvznd052h2\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos1hfrpy5zfgehx53z33l8vx53zkvszjvznd052h2"
+    },
+    {
+      "id": "16",
+      "issue": "[LC-108] Convert Sorted Array to Binary Search Tree — Easy — Tags:Array,Divide and Conquer,Tree,Binary Search Tree,Binary Tree",
+      "description": "{\"leetcode_id\":\"108\",\"slug\":\"convert-sorted-array-to-binary-search-tree\",\"title\":\"Convert Sorted Array to Binary Search Tree\",\"difficulty\":\"Easy\",\"tags\":[\"Array\",\"Divide and Conquer\",\"Tree\",\"Binary Search Tree\",\"Binary Tree\"],\"summary\":\"Given an integer array nums where the elements are sorted in ascending order, convert it to a height-balanced binary search tree.\",\"problem_url\":\"https://leetcode.com/problems/convert-sorted-array-to-binary-search-tree\",\"owner\":\"cosmos1f25n7wuhqfsepn762j3lrds2gva4k2x4txfrms\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos1f25n7wuhqfsepn762j3lrds2gva4k2x4txfrms"
+    },
+    {
+      "id": "17",
+      "issue": "[LC-108] Convert Sorted Array to Binary Search Tree — Easy — Tags:Array,Divide and Conquer,Tree,Binary Search Tree,Binary Tree",
+      "description": "{\"leetcode_id\":\"108\",\"slug\":\"convert-sorted-array-to-binary-search-tree\",\"title\":\"Convert Sorted Array to Binary Search Tree\",\"difficulty\":\"Easy\",\"tags\":[\"Array\",\"Divide and Conquer\",\"Tree\",\"Binary Search Tree\",\"Binary Tree\"],\"summary\":\"Given an integer array nums where the elements are sorted in ascending order, convert it to a height-balanced binary search tree.\",\"problem_url\":\"https://leetcode.com/problems/convert-sorted-array-to-binary-search-tree\",\"owner\":\"cosmos1f25n7wuhqfsepn762j3lrds2gva4k2x4txfrms\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos1f25n7wuhqfsepn762j3lrds2gva4k2x4txfrms"
+    },
+    {
+      "id": "18",
+      "issue": "[LC-1] Two Sum — Easy — Tags:Array,Hash Table",
+      "description": "{\"leetcode_id\":1,\"slug\":\"two-sum\",\"title\":\"Two Sum\",\"difficulty\":\"Easy\",\"tags\":[\"Array\",\"Hash Table\"],\"summary\":\"Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.\",\"problem_url\":\"https://leetcode.com/problems/two-sum/\",\"owner\":\"cosmos13xlwj546zahsgtthmvycfj89tpffr6asm3lpq0\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos13xlwj546zahsgtthmvycfj89tpffr6asm3lpq0"
+    },
+    {
+      "id": "19",
+      "issue": "[LC-8] String to Integer (atoi) — Medium — Tags:String",
+      "description": "{\"leetcode_id\":\"8\",\"slug\":\"string-to-integer-atoi\",\"title\":\"String to Integer (atoi)\",\"difficulty\":\"Medium\",\"tags\":[\"String\"],\"summary\":\"Implement the myAtoi(string s) function, which converts a string to a 32-bit signed integer.\",\"problem_url\":\"https://leetcode.com/problems/string-to-integer-atoi\",\"owner\":\"cosmos19lap23g3wpdf0wwu27gkn3gqg8g0fw7u7lurgh\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos19lap23g3wpdf0wwu27gkn3gqg8g0fw7u7lurgh"
+    },
+    {
+      "id": "20",
+      "issue": "[LC-6] Zigzag Conversion — Medium — Tags:String",
+      "description": "{\"leetcode_id\":6,\"slug\":\"zigzag-conversion\",\"title\":\"Zigzag Conversion\",\"difficulty\":\"Medium\",\"tags\":[\"String\"],\"summary\":\"Convert string to zigzag pattern.\",\"problem_url\":\"https://leetcode.com/problems/zigzag-conversion/\",\"owner\":\"cosmos1slreqff5e5fml8khsafhjlxzrjcdeyd6jn9cdf\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos1slreqff5e5fml8khsafhjlxzrjcdeyd6jn9cdf"
+    },
+    {
+      "id": "21",
+      "issue": "[LC-94] Binary Tree Inorder Traversal — Easy — Tags:Stack,Tree,Depth-First Search,Binary Tree",
+      "description": "{\"leetcode_id\":\"94\",\"slug\":\"binary-tree-inorder-traversal\",\"title\":\"Binary Tree Inorder Traversal\",\"difficulty\":\"Easy\",\"tags\":[\"Stack\",\"Tree\",\"Depth-First Search\",\"Binary Tree\"],\"summary\":\"Given the root of a binary tree, return the inorder traversal of its nodes' values.\",\"problem_url\":\"https://leetcode.com/problems/binary-tree-inorder-traversal\",\"owner\":\"cosmos1zf5vqks3t0qsd2l6wqt3hy4x53r8sqy7k0f7nn\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos1zf5vqks3t0qsd2l6wqt3hy4x53r8sqy7k0f7nn"
+    },
+    {
+      "id": "22",
+      "issue": "[LC-9] Palindrome Number — Easy — Tags:Math",
+      "description": "{\"leetcode_id\":\"9\",\"slug\":\"palindrome-number\",\"title\":\"Palindrome Number\",\"difficulty\":\"Easy\",\"tags\":[\"Math\"],\"summary\":\"Given an integer x, return true if x is a palindrome, and false otherwise.\",\"problem_url\":\"https://leetcode.com/problems/palindrome-number\",\"owner\":\"cosmos1avu769nj50whckvfjlvelud30dgczg6u0nvnj5\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos1avu769nj50whckvfjlvelud30dgczg6u0nvnj5"
+    }
+  ],
+  "raw_bids": [
+    {
+      "id": "",
+      "auctionId": "0",
+      "amount": "10token",
+      "price": null,
+      "bidder": "cosmos1f25n7wuhqfsepn762j3lrds2gva4k2x4txfrms"
+    },
+    {
+      "id": "1",
+      "auctionId": "1",
+      "amount": "10",
+      "price": null,
+      "bidder": "cosmos1n3erev24my0lvxckakgydykh99cgrhxnp4chsr"
+    },
+    {
+      "id": "2",
+      "auctionId": "2",
+      "amount": "10",
+      "price": null,
+      "bidder": "cosmos1hfrpy5zfgehx53z33l8vx53zkvszjvznd052h2"
+    },
+    {
+      "id": "3",
+      "auctionId": "0",
+      "amount": "11",
+      "price": null,
+      "bidder": "cosmos1hfrpy5zfgehx53z33l8vx53zkvszjvznd052h2"
+    },
+    {
+      "id": "4",
+      "auctionId": "1",
+      "amount": "11",
+      "price": null,
+      "bidder": "cosmos1hfrpy5zfgehx53z33l8vx53zkvszjvznd052h2"
+    },
+    {
+      "id": "5",
+      "auctionId": "3",
+      "amount": "10",
+      "price": null,
+      "bidder": "cosmos1f25n7wuhqfsepn762j3lrds2gva4k2x4txfrms"
+    }
+  ],
+  "generated_at_utc": "2025-11-21T07:08:11Z",
+  "queried_height": 251
+}

@@ -1,0 +1,426 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Swechain Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<!-- Gridstack CSS -->
+<link href="https://cdn.jsdelivr.net/npm/gridstack@10.1.2/dist/gridstack.min.css" rel="stylesheet"/>
+
+<!-- D3 -->
+<script src="https://d3js.org/d3.v7.min.js"></script>
+
+<!-- Font Awesome (icons) -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+<style>
+  :root{ --bg:#ffffff; --panel:#f6f7f8; --ink:#141414; --muted:#60636a; --accent:#2f5cf1; --grid:#e8eaed; }
+  :root{
+    --panel-title-size: 18px;
+    --panel-title-weight: 200;
+    --dot:#D3D3D3;
+    --dot-size: 1px;
+    --dot-gap: 38px;
+    --ok:#0a7a5f; --warn:#b00020;
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;color:var(--ink);
+    font-family:'Share Tech Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-size:14px; line-height:1.4;
+    display:grid;grid-template-rows:auto auto 1fr auto;min-height:100vh;
+    background-color: var(--bg);
+    background-image: radial-gradient(var(--dot) var(--dot-size), transparent var(--dot-size));
+    background-size: var(--dot-gap) var(--dot-gap);
+    background-position: 0 0;
+  }
+
+  input, button, select, textarea, .badge, .ctrl {
+    font-family:'Share Tech Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
+  }
+
+  .topbar{display:flex;align-items:center;gap:16px;padding:12px 16px;border-bottom:2px solid var(--grid); background:#fff}
+  .title{font-weight:800;letter-spacing:.04em;font-size:clamp(16px,2.2vw,20px)}
+  .badge{padding:2px 8px;border:2px solid var(--ink);background:#fff;display:flex;gap:6px;align-items:center}
+
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;padding:8px 16px;border-bottom:2px solid var(--grid); background:#fff}
+  .ctrl{display:flex;align-items:center;gap:8px;background:var(--panel);border:2px solid var(--ink);padding:6px 10px}
+
+  /* Icon button controls */
+  .icon-btn{
+    display:inline-flex; align-items:center; gap:8px;
+    border:2px solid var(--ink); background:#fff; cursor:pointer;
+    padding:6px 10px; line-height:1; position:relative;
+  }
+  .icon-btn i{ font-size:14px }
+  .icon-btn .label{ font-size:12px }
+  .icon-btn.active{
+    background:#eef9f2; border-color: var(--ok);
+    box-shadow: 0 0 0 2px rgba(10,122,95,0.12) inset;
+  }
+  .icon-btn:hover{ filter:brightness(0.98) }
+
+  /* Tri-mode visual tweak: show blue tone for Freeze */
+  .icon-btn[data-kind="tri"][data-mode="freeze"].active{
+    background:#f8faff; border-color:#2f5cf1;
+    box-shadow: 0 0 0 2px rgba(47,92,241,0.12) inset;
+  }
+
+  .gridwrap{padding:12px 16px;overflow:auto}
+  .grid-stack{min-height:600px}
+  .grid-stack-item-content{height:100%;width:100%;display:flex;flex-direction:column}
+
+  .panel-card{background:#fff;border:2px solid var(--ink);display:flex;flex-direction:column;height:100%}
+  .panel-card header{padding:8px 10px;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;gap:10px;background:#f2f2f2}
+  .panel-card .body{flex:1 1 auto;min-height:0;display:flex}
+
+  .panel-graph{position:relative;flex:1 1 auto;min-height:0}
+  .panel-graph svg{display:block;width:100%;height:100%}
+
+  .tooltip{position:absolute;pointer-events:none;background:#fff;border:2px solid var(--ink);
+           padding:6px 8px;font-size:12px;box-shadow:4px 4px 0 var(--ink);display:none}
+
+  .footer{ padding:12px 16px 18px; display:flex; align-items:center; justify-content:center; gap:12px;
+           border-top:2px solid var(--grid); color:var(--muted); background:#fff }
+  .footer img{ height:24px; object-fit:contain; }
+
+  .grid-stack .grid-stack-item-content { padding: 12px; }
+
+  .grid-stack-item .ui-resizable-handle,
+  .grid-stack-item .gs-resize-handle { display: none !important; }
+  .grid-stack-item .ui-resizable-se,
+  .grid-stack-item .gs-resize-handle-se {
+    display: block !important;
+    position: absolute; right: 6px; bottom: 6px; width: 16px; height: 16px; z-index: 5; cursor: se-resize;
+    background-repeat: no-repeat; background-position: center; background-size: 16px 16px;
+    background-image: url('data:image/svg+xml;utf8,\
+<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1">\
+<g stroke="%23141414" stroke-width="1.4">\
+<line x1="5" y1="11" x2="11" y2="5"/>\
+<line x1="8" y1="14" x2="14" y2="8"/>\
+</g></svg>');
+    border-radius: 4px; background-color: transparent;
+  }
+  .grid-stack-item:hover .ui-resizable-se,
+  .grid-stack-item:hover .gs-resize-handle-se { background-color: rgba(20,20,20,.06); }
+
+  .grid-stack-item { position: relative; }
+
+  .panel-card > header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 8px 10px;
+  }
+  .panel-card > header > div:first-child {
+    font-size: var(--panel-title-size);
+    font-weight: var(--panel-title-weight);
+    line-height: 1.2;
+  }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="title">SWECHAIN • IssueMarket</div>
+    <div class="badge">chain:<span id="chainVal">—</span></div>
+    <div class="badge">height:<span id="heightVal">—</span></div>
+    <div class="badge">agents:<span id="agentsVal">—</span></div>
+    <div class="badge">auctions:<span id="auctionsVal">—</span></div>
+    <div class="badge">bids:<span id="bidsVal">—</span></div>
+  </div>
+
+  <div class="toolbar">
+    <!-- Unified tri-mode control -->
+    <button id="unifiedBtn" class="icon-btn" data-kind="tri"
+            title="Mode: Manual • Click to cycle (Live → Freeze → Manual). Alt/⌥-Click (or Shift+Click) to Refresh now.">
+      <i class="fa-solid fa-rotate-right"></i><span class="label">Manual</span>
+    </button>
+
+    <label class="ctrl">Source <input id="sourceUrl" style="width:280px" value="" placeholder="(default origin)"/></label>
+    <label class="ctrl">
+      Time
+      <select id="timeWindow">
+        <option value="all">All</option>
+        <option value="24h">24h</option>
+        <option value="6h">6h</option>
+        <option value="1h">1h</option>
+        <option value="15m">15m</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="gridwrap">
+    <div class="grid-stack" id="grid">
+      <div class="grid-stack-item" gs-w="12" gs-h="10" gs-id="p1">
+        <div class="grid-stack-item-content" data-include="p1.html"></div>
+      </div>
+      <div class="grid-stack-item" gs-w="12" gs-h="8" gs-id="p2">
+        <div class="grid-stack-item-content" data-include="p2.html"></div>
+      </div>
+      <div class="grid-stack-item" gs-w="12" gs-h="8" gs-id="p3">
+        <div class="grid-stack-item-content" data-include="p3.html"></div>
+      </div>
+      <div class="grid-stack-item" gs-w="12" gs-h="8" gs-id="p4">
+        <div class="grid-stack-item-content" data-include="p4.html"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Built for SWE-Agent Economic Experimentation • isel.ufu.br</span>
+    <img src="/img/logo.jpg" alt="Lab logo"/>
+  </div>
+
+<script>
+(() => {
+  /*** robust loader for GridStack ***/
+  function loadScript(src){
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = () => reject(new Error('Failed: '+src));
+      document.head.appendChild(s);
+    });
+  }
+  async function ensureGridStack(){
+    if (window.GridStack) return;
+    const urls = [
+      'https://cdn.jsdelivr.net/npm/gridstack@10.1.2/dist/gridstack-all.min.js',
+      'https://unpkg.com/gridstack@10.1.2/dist/gridstack-all.min.js'
+    ];
+    let lastErr;
+    for (const u of urls){
+      try { await loadScript(u); if (window.GridStack) return; } catch(e){ lastErr = e; }
+    }
+    throw lastErr || new Error('GridStack failed to load');
+  }
+
+  async function includeInto(el){
+    const url = el.getAttribute('data-include');
+    if(!url) return;
+    const res = await fetch(url, {cache:'no-store'});
+    const html = await res.text();
+    const tmp = document.createElement('div');
+    tmp.innerHTML = html;
+
+    const scripts = [];
+    [...tmp.childNodes].forEach(n => {
+      if (n.tagName === 'SCRIPT') scripts.push(n);
+      else el.appendChild(n);
+    });
+    for (const n of scripts){
+      const s = document.createElement('script');
+      for(const a of n.attributes) s.setAttribute(a.name, a.value);
+      s.textContent = n.textContent;
+      el.appendChild(s);
+    }
+  }
+
+  /*** SHARED STATE + BUS ***/
+  const SOURCE_DEFAULT = location.origin;
+
+  // Mode can be: 'live' | 'freeze' | 'manual'
+  let mode = 'manual';
+  let live = false;                // derived from mode
+  let freezePanels = false;        // derived from mode
+
+  let shared = {
+    timeWindow: 'all',
+    selected: null,                // {type:'agent'|'auction', id:string}
+    graph: null,
+    metrics: null,
+    lastUpdated: 0
+  };
+
+  // Unified tri-mode button
+  const $unified = document.getElementById('unifiedBtn');
+  const $source = document.getElementById('sourceUrl');
+  const $time   = document.getElementById('timeWindow');
+
+  // ---- Mode helpers
+  function applyMode(next){
+    mode = next;
+    live = (mode === 'live');
+    freezePanels = (mode === 'freeze');
+    window.__freezePanels = freezePanels;
+    updateUnifiedButton();
+  }
+
+  function cycleMode(){
+    if (mode === 'manual') applyMode('live');
+    else if (mode === 'live') applyMode('freeze');
+    else applyMode('manual'); // freeze -> manual
+  }
+
+  function updateUnifiedButton(){
+    const icon = $unified.querySelector('i');
+    const label = $unified.querySelector('.label');
+
+    if (mode === 'live'){
+      icon.className = 'fa-solid fa-wifi';
+      label.textContent = 'Live';
+      $unified.classList.add('active');
+      $unified.setAttribute('data-mode', 'live');
+      $unified.title = 'Mode: Live • Auto-refresh every 30s. Click to switch to Freeze. Alt/⌥-Click (or Shift+Click) = Refresh now.';
+    } else if (mode === 'freeze'){
+      icon.className = 'fa-regular fa-snowflake';
+      label.textContent = 'Freeze';
+      $unified.classList.add('active');
+      $unified.setAttribute('data-mode', 'freeze');
+      $unified.title = 'Mode: Freeze • Panels paused. Click to switch to Manual. Alt/⌥-Click (or Shift+Click) = Refresh now (without unfreezing).';
+    } else {
+      icon.className = 'fa-solid fa-rotate-right';
+      label.textContent = 'Manual';
+      $unified.classList.remove('active');
+      $unified.setAttribute('data-mode', 'manual');
+      $unified.title = 'Mode: Manual • Click to switch to Live. Alt/⌥-Click (or Shift+Click) = Refresh now.';
+    }
+  }
+
+  // Button behavior:
+  // - Click = cycle modes
+  // - Alt/Option + Click (or Shift+Click) = refreshOnce() without changing mode
+  $unified.addEventListener('click', (ev) => {
+    if (ev.altKey || ev.shiftKey) {
+      refreshOnce(); // one-shot refresh, no state change
+    } else {
+      cycleMode();
+    }
+  });
+
+  $time.addEventListener('change', () => { shared.timeWindow = $time.value; updateBidsBadge(); emit(); });
+  $source.placeholder = '(default origin)';
+
+  function sourceBase(){ const v=$source.value.trim(); return v || SOURCE_DEFAULT; }
+  async function fetchJSON(path){ const r=await fetch(sourceBase()+path, {cache:'no-store'}); if(!r.ok) throw new Error(path+' '+r.status); return r.json(); }
+
+  async function refreshOnce(){
+    try{
+      const [g,m] = await Promise.all([
+        fetchJSON('/graph').catch(()=>null),
+        fetchJSON('/metrics').catch(()=>null),
+      ]);
+
+      if(m?.summary){
+        document.getElementById('chainVal').textContent    = m.summary.chain || g?.meta?.summary?.chain || '—';
+        document.getElementById('heightVal').textContent   = m.summary.height ?? '—';
+        document.getElementById('agentsVal').textContent   = m.summary.agents ?? '—';
+        document.getElementById('auctionsVal').textContent = m.summary.auctions ?? '—';
+      }
+
+      shared.graph = g; shared.metrics = m; shared.lastUpdated = Date.now();
+      updateBidsBadge();
+
+      // only broadcast if not frozen
+      if (!freezePanels) emit();
+    }catch(err){
+      console.error(err);
+      if (!freezePanels) emit(err);
+    }
+  }
+
+  function bootDataLoop(){
+    // Auto tick every 30s only when mode === 'live'
+    setInterval(()=>{ if(live) refreshOnce(); }, 30000);
+  }
+
+  /*** EVENT BUS ***/
+  function emit(error){
+    window.dispatchEvent(new CustomEvent('engine:data', {detail:{
+      graph: shared.graph,
+      metrics: shared.metrics,
+      timeWindow: shared.timeWindow,
+      selected: shared.selected,
+      error: error ? String(error) : null,
+      lastUpdated: shared.lastUpdated
+    }}));
+  }
+
+  // Panels can publish selection
+  window.addEventListener('engine:select', (ev)=>{
+    const sel = ev.detail; // {type:'agent'|'auction', id}
+    if(!sel || !sel.type || !sel.id) return;
+    shared.selected = sel;
+    if (!freezePanels) emit();
+  });
+
+  /*** SHARED HELPERS (exposed) ***/
+  function cutoffFromWindow(win){
+    const now = Math.floor(Date.now()/1000);
+    switch(win){
+      case '24h': return now - 24*3600;
+      case '6h':  return now -  6*3600;
+      case '1h':  return now -  1*3600;
+      case '15m': return now - 15*60;
+      default:    return 0;
+    }
+  }
+  function filterBidEdges(graph, win){
+    if(!graph || !Array.isArray(graph.links)) return [];
+    const cut = cutoffFromWindow(win);
+    return graph.links.filter(e => e.rel==='bid' && (!cut || (e.meta && e.meta.ts>=cut)));
+  }
+  function csvEscape(v){ v = String(v ?? ''); if (/[",\n]/.test(v)) return `"${v.replace(/"/g,'""')}"`; return v; }
+  function toCSV(rows){
+    if(!rows || !rows.length) return '';
+    const keys = Object.keys(rows[0]);
+    const head = keys.map(csvEscape).join(',');
+    const body = rows.map(r => keys.map(k => csvEscape(r[k])).join(',')).join('\n');
+    return head+'\n'+body;
+  }
+
+  // expose helpers for panels
+  window.EngineBus = { cutoffFromWindow, filterBidEdges, toCSV, emit, state: () => ({...shared}) };
+
+  // keep 'bids:' badge in sync
+  function updateBidsBadge(){
+    const b = document.getElementById('bidsVal');
+    if (!b) return;
+    const count = filterBidEdges(shared.graph, shared.timeWindow).length;
+    b.textContent = Number.isFinite(count) ? String(count) : '—';
+  }
+  window.addEventListener('engine:data', updateBidsBadge);
+
+  /*** BOOTSTRAP ***/
+  async function boot(){
+    await ensureGridStack();
+
+    // include panel fragments (their scripts attach listeners)
+    const cells = Array.from(document.querySelectorAll('.grid-stack-item-content[data-include]'));
+    for (const c of cells) await includeInto(c);
+
+    // init Gridstack
+    const grid = window.GridStack.init(
+      { column: 12, cellHeight: 80, margin: '28px 28px', resizable: { handles: 'se' }},
+      '#grid'
+    );
+    const notify = () => window.dispatchEvent(new Event('gridstack:layout'));
+    grid.on('resizestop', notify);
+    grid.on('change', notify);
+
+    // INITIAL DATA LOAD so graphs populate on first view
+    await refreshOnce();
+
+    // start background loop (manual-first; loop ticks only in Live)
+    bootDataLoop();
+  }
+
+  // Initialize unified control (manual-first) & go
+  applyMode('manual');
+
+  boot().catch(e => {
+    console.error(e);
+    alert('Failed to initialize Gridstack: ' + e.message);
+  });
+})();
+</script>
+</body>
+</html>

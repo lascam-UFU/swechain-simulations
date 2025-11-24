@@ -1,0 +1,552 @@
+
+<div class="panel-card">
+  <header>
+    <div>P4 — Network Fingerprint</div>
+    <div class="ctrl" style="gap:12px;flex-wrap:wrap">
+      <span id="p4-kind" class="badge" style="padding:6px 10px;cursor:default"
+        title="Overall verdict. Hover other badges/charts for how each decision is made.">Kind: —</span>
+      <button id="p4-export" title="Export all charts as one SVG"
+        style="padding:6px 10px;border:1px solid var(--ink);border-radius:8px;background:#f7f9fb;cursor:pointer">
+        Export SVG
+      </button>
+    </div>
+  </header>
+
+  <div class="body" style="flex-direction:column;gap:12px;padding:12px">
+    <!-- Badges row (no scrollbars, equal padding) -->
+    <div id="p4-badges" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+      <!-- filled from JS -->
+    </div>
+
+    <!-- Charts row: compact, fits container -->
+    <div id="p4-charts" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;min-height:0">
+      <svg id="p4-scatter"  style="width:100%;height:220px;border:2px solid var(--ink);background:#fff"></svg>
+      <svg id="p4-bowtie"   style="width:100%;height:220px;border:2px solid var(--ink);background:#fff"></svg>
+      <svg id="p4-histos"   style="width:100%;height:220px;border:2px solid var(--ink);background:#fff"></svg>
+    </div>
+
+    <div id="p4-tip" class="tooltip" style="display:none"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  // DOM
+  const badges = document.getElementById('p4-badges');
+  const svgScatter = d3.select('#p4-scatter');
+  const svgBowtie  = d3.select('#p4-bowtie');
+  const svgHistos  = d3.select('#p4-histos');
+  const tip = d3.select('#p4-tip');
+  const kindBadge = document.getElementById('p4-kind');
+
+  const INK  = css('--ink') || '#141414';
+  const ACC  = css('--accent') || '#2f5cf1';
+
+  let lastGraph=null, lastMetrics=null, raf=0;
+
+  // Freeze-aware
+  function frozen(){ return !!window.__freezePanels; }
+
+  // Listen to shared bus
+  window.addEventListener('engine:data', (ev) => {
+    if (frozen()) return;
+    const {graph, metrics} = ev.detail || {};
+    if (graph)   lastGraph = graph;
+    if (metrics) lastMetrics = metrics;
+    schedule();
+  });
+
+  function schedule(){ cancelAnimationFrame(raf); raf = requestAnimationFrame(render); }
+
+  // ---------- Render ----------
+  function render(){
+    if (!lastGraph || !Array.isArray(lastGraph.nodes)) return;
+
+    // Consider bid + assignment edges only for fingerprint
+    const links = (lastGraph.links||[]).filter(e => e && (e.rel==='bid' || e.rel==='assignment'));
+    const nodes = lastGraph.nodes || [];
+    const idMap = new Map(nodes.map(n=>[n.id,n]));
+    const agents = nodes.filter(n=>n.type==='agent');
+    const auctions= nodes.filter(n=>n.type!=='agent');
+
+    // Directed graph (for bow-tie/HITS): bids A→U, assignments U→A
+    const dirEdges = links.map(e => {
+      const s = idOf(e.source), t = idOf(e.target);
+      return e.rel==='bid' ? {s,t} : {s:t, t:s};
+    });
+
+    // Undirected pairs for assortativity
+    const undEdges = links.map(e => {
+      const s = idOf(e.source), t = idOf(e.target);
+      return {u:s, v:t};
+    });
+
+    // Degrees (undirected) & assortativity
+    const degUnd = degreeUndirected(undEdges);
+    const rAssort = assortativity(undEdges, degUnd); // Pearson r
+
+    // Bipartite test (Agent↔Auction crossing share)
+    const bipStats = bipartiteStats(links, idMap);
+
+    // Bow-tie decomposition components (IN, SCC, OUT, Tendrils, Disc)
+    const bow = bowTie(nodes.map(n=>n.id), dirEdges);
+
+    // HITS (agent hub scores vs PnL scatter)
+    const hits = HITS(agents, auctions, links);
+    const hubScores = new Map(hits.hubs); // id -> hub score
+
+    // Global extras for context
+    const pnls = agents.map(a => +a.meta?.pnl || 0);
+    const giniVal = gini(pnls);
+    const fillAvg = fillAndAvg(links, nodes);
+
+    // ===== Decision rules (thresholds from practical reading of Network Science concepts) =====
+    const verdict = decideKind({ rAssort, bipStats, dirEdges, bow });
+
+    // KIND banner
+    kindBadge.textContent = 'Kind: ' + verdict.kind.join(' • ');
+    kindBadge.title = verdict.reason.join(' | ');
+
+    // Badges with explainer tooltips (criteria + numbers)
+    badges.innerHTML = [
+      badge(
+        verdict.assortLabel,
+        `r = ${fmt3(rAssort)}`,
+        explainAssort(rAssort)
+      ),
+      badge(
+        verdict.bipLabel,
+        `${fmtPct(bipStats.shareAcross)} edges Agent↔Auction`,
+        explainBipartite(bipStats)
+      ),
+      badge(
+        verdict.dirLabel,
+        `${dirEdges.length} oriented edges`,
+        explainDirected(dirEdges)
+      ),
+      badge(
+        verdict.bowLabel,
+        `SCC ${bow.scc}, IN ${bow.in}, OUT ${bow.out}`,
+        explainBowTie(bow)
+      ),
+      badge(
+        'Fill rate',
+        fmtPct(fillAvg.fill),
+        'Assignments ÷ active auctions (auctions with any bid/assignment in the observed window).'
+      ),
+      badge(
+        'Avg bids/auction',
+        fmt3(fillAvg.avgBids),
+        'Bid edges ÷ active auctions (same time window).'
+      ),
+      badge(
+        'Utility (Σ reward)',
+        fmt2(+lastMetrics?.summary?.utility_sum_reward || 0),
+        'From /metrics.summary.utility_sum_reward.'
+      ),
+      badge(
+        'PnL Gini',
+        fmt3(giniVal),
+        'Inequality of agent PnL (0=equal, 1=maximal).'
+      )
+    ].join('');
+
+    // Scatter: agent hub score vs PnL
+    drawScatter(svgScatter, agents.map(a => ({
+      id:a.id, name:a.label||a.id,
+      x: hubScores.get(a.id) || 0,
+      y: +a.meta?.pnl || 0,
+      bids:+a.meta?.bids||0, wins:+a.meta?.wins||0
+    })), {
+      title:'Centrality (HITS hub) vs PnL — agents',
+      xlab:'hub score', ylab:'PnL',
+      tipFn: d => ({
+        Agent: d.name, 'Hub score': fmt3(d.x), PnL: fmt2(d.y),
+        Bids: d.bids, Wins: d.wins,
+        'What this shows': 'Do more central (hubby) agents earn more?'
+      })
+    });
+
+    // Bow-tie bars
+    drawBowBar(svgBowtie, bow, {
+      title:'Bow-tie decomposition',
+      tipText: {
+        SCC: 'Mutually reachable core (tight interaction).',
+        IN:  'Reach the core but not reached back.',
+        OUT: 'Reachable from core but no way back.',
+        Tendrils: 'Side lobes not touching the core.',
+        Disc: 'Disconnected nodes.'
+      }
+    });
+
+    // Histograms (reward & bid amounts from /metrics if available)
+    const rewards = lastMetrics?.reward_histogram || [];
+    const bidsH   = lastMetrics?.bid_amount_histogram || [];
+    drawTwoBars(svgHistos, rewards, bidsH, {
+      title:'Distributions (rewards & bid amounts)',
+      left:'rewards', right:'bids'
+    });
+  }
+
+  // ---------- Decision explanations (tooltip text) ----------
+  function explainAssort(r){
+    return [
+      'Assortativity (degree–degree Pearson r):',
+      '• r < -0.05 → Disassortative (high-degree favor low-degree).',
+      '• r >  +0.05 → Assortative (like connects to like).',
+      '• otherwise Neutral.',
+      `Measured r = ${fmt3(r)}.`
+    ].join('\n');
+  }
+  function explainBipartite(b){
+    return [
+      'Bipartite test: fraction of edges crossing Agent↔Auction.',
+      '• ≥ 98% across-set → Bipartite.',
+      '• otherwise Mixed.',
+      `Across-set share = ${fmtPct(b.shareAcross)}.`
+    ].join('\n');
+  }
+  function explainDirected(dirEdges){
+    return [
+      'Directedness: treat bids as Agent→Auction and assignments as Auction→Agent.',
+      'If any such oriented edge exists → Directed; else Undirected.',
+      `${dirEdges.length} oriented edges found.`
+    ].join('\n');
+  }
+  function explainBowTie(b){
+    return [
+      'Bow-tie structure in directed graphs:',
+      '• IN: can reach the core (SCC) but not reached back.',
+      '• SCC: strongly connected core.',
+      '• OUT: reachable from core but no way back.',
+      'Presence of non-zero IN, SCC, OUT → Bow-tie.',
+      `Counts — IN ${b.in}, SCC ${b.scc}, OUT ${b.out}, Tendrils ${b.tendrils}, Disc ${b.disc}.`
+    ].join('\n');
+  }
+
+  function decideKind({ rAssort, bipStats, dirEdges, bow }){
+    const assortLabel = rAssort < -0.05 ? 'Disassortative'
+                        : rAssort >  0.05 ? 'Assortative'
+                        : 'Neutral';
+    const bipLabel = (bipStats.shareAcross >= 0.98) ? 'Bipartite' : 'Mixed';
+    const dirLabel = dirEdges.length > 0 ? 'Directed' : 'Undirected';
+    const bowLabel = (bow.scc>0 && bow.in>0 && bow.out>0) ? 'Bow-tie' : 'No bow-tie';
+
+    const kind = [assortLabel, bipLabel, dirLabel, bowLabel];
+    const reason = [
+      `assortativity r=${fmt3(rAssort)}`,
+      `bipartite share=${fmtPct(bipStats.shareAcross)}`,
+      dirEdges.length>0?'oriented edges present':'no oriented edges',
+      (bow.scc>0 && bow.in>0 && bow.out>0)?'IN/SCC/OUT all non-zero':'bow-tie components not all present'
+    ];
+    return { kind, reason, assortLabel, bipLabel, dirLabel, bowLabel };
+  }
+
+  // ---------- Badges ----------
+  function badge(title, sub, explain){
+    // equal padding & line-up
+    const id = 't' + Math.random().toString(36).slice(2);
+    return `<div class="badge" style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;justify-content:center;padding:10px;border:2px solid var(--ink);background:#fff"
+              onmouseenter="p4ShowTip(event, ${JSON.stringify(explain)})"
+              onmousemove="p4MoveTip(event)"
+              onmouseleave="p4HideTip()">
+      <div style="font-weight:700">${esc(title)}</div>
+      <div style="font-size:12px;color:var(--muted)">${esc(sub)}</div>
+    </div>`;
+  }
+
+  window.p4ShowTip = (ev,text)=>{ tip.style('display','block').html(`<div style="white-space:pre-line;max-width:320px">${esc(text)}</div>`); moveTip(ev); };
+  window.p4MoveTip = (ev)=> moveTip(ev);
+  window.p4HideTip = ()=> tip.style('display','none');
+
+  // ---------- Charts ----------
+  function drawScatter(svgSel, data, {title,xlab,ylab,tipFn}={}){
+    const el = svgSel.node(), w=el.clientWidth||600, h=el.clientHeight||220;
+    svgSel.selectAll('*').remove();
+    const m={t:26,r:14,b:32,l:44};
+    const g=svgSel.append('g').attr('transform',`translate(${m.l},${m.t})`);
+    const iw=w-m.l-m.r, ih=h-m.t-m.b;
+    const x=d3.scaleLinear().domain(d3.extent(data,d=>d.x) || [0,1]).nice().range([0,iw]);
+    const y=d3.scaleLinear().domain(d3.extent(data,d=>d.y) || [0,1]).nice().range([ih,0]);
+    g.append('g').attr('transform',`translate(0,${ih})`).call(d3.axisBottom(x).ticks(4));
+    g.append('g').call(d3.axisLeft(y).ticks(4));
+    g.append('text').attr('x',0).attr('y',-8).text(title).style('font-size','12px').style('font-weight','700');
+
+    g.selectAll('circle').data(data).enter().append('circle')
+      .attr('cx',d=>x(d.x)).attr('cy',d=>y(d.y)).attr('r',3.5)
+      .attr('fill','currentColor').attr('opacity',0.75)
+      .on('mouseenter', (ev,d)=>{ showTip(ev, tipFn(d)); })
+      .on('mousemove', moveTip)
+      .on('mouseleave', ()=>tip.style('display','none'));
+
+    // trend line
+    const points = data.filter(d=>isFinite(d.x)&&isFinite(d.y)).map(d=>[d.x,d.y]);
+    if (points.length>=2){
+      const lr = linreg(points);
+      if (isFinite(lr.m)){
+        const xs=[x.domain()[0], x.domain()[1]];
+        const line = d3.line().x(d=>x(d)).y(d=>y(lr.m*d + lr.b));
+        g.append('path').datum(xs)
+          .attr('d', line).attr('fill','none').attr('stroke', ACC).attr('stroke-width',1.8).attr('opacity',0.7);
+      }
+    }
+    // axis labels
+    g.append('text').attr('x',iw).attr('y',ih+26).attr('text-anchor','end').text(xlab).style('font-size','11px').style('fill','#555');
+    g.append('text').attr('x',-8).attr('y',-14).attr('text-anchor','start').text(ylab).style('font-size','11px').style('fill','#555');
+  }
+
+  function drawBowBar(svgSel, bow, {title, tipText}={}){
+    const el=svgSel.node(), w=el.clientWidth||600, h=el.clientHeight||220;
+    svgSel.selectAll('*').remove();
+    const m={t:26,r:14,b:30,l:44}, g=svgSel.append('g').attr('transform',`translate(${m.l},${m.t})`);
+    const iw=w-m.l-m.r, ih=h-m.t-m.b;
+    const data=[{k:'IN',v:bow.in},{k:'SCC',v:bow.scc},{k:'OUT',v:bow.out},{k:'Tendrils',v:bow.tendrils},{k:'Disc',v:bow.disc}];
+    const x=d3.scaleBand().domain(data.map(d=>d.k)).range([0,iw]).padding(0.18);
+    const y=d3.scaleLinear().domain([0, d3.max(data,d=>d.v)||1]).nice().range([ih,0]);
+    g.append('g').attr('transform',`translate(0,${ih})`).call(d3.axisBottom(x));
+    g.append('g').call(d3.axisLeft(y).ticks(4));
+    g.append('text').attr('x',0).attr('y',-8).text(title).style('font-size','12px').style('font-weight','700');
+
+    g.selectAll('rect').data(data).enter().append('rect')
+      .attr('x',d=>x(d.k)).attr('y',d=>y(d.v)).attr('width',x.bandwidth()).attr('height',d=>ih-y(d.v))
+      .attr('fill','currentColor').attr('opacity',0.8)
+      .on('mouseenter', (ev,d)=> showTip(ev, {Region:d.k, Nodes:d.v, Explanation: tipText[d.k]||''}))
+      .on('mousemove', moveTip)
+      .on('mouseleave', ()=>tip.style('display','none'));
+  }
+
+  function drawTwoBars(svgSel, countsL, countsR, {title,left,right}={}){
+    const el=svgSel.node(), w=el.clientWidth||600, h=el.clientHeight||220;
+    svgSel.selectAll('*').remove();
+    const m={t:26,r:14,b:30,l:44}, g=svgSel.append('g').attr('transform',`translate(${m.l},${m.t})`);
+    const iw=w-m.l-m.r, ih=h-m.t-m.b;
+    const half= (iw-20)/2;
+
+    const xL=d3.scaleBand().domain(d3.range(countsL.length)).range([0,half]).padding(0.12);
+    const yL=d3.scaleLinear().domain([0, d3.max(countsL)||1]).nice().range([ih,0]);
+    const xR=d3.scaleBand().domain(d3.range(countsR.length)).range([half+20, iw]).padding(0.12);
+    const yR=d3.scaleLinear().domain([0, d3.max(countsR)||1]).nice().range([ih,0]);
+
+    // title
+    g.append('text').attr('x',0).attr('y',-8).text(title).style('font-size','12px').style('font-weight','700');
+
+    // left
+    g.selectAll('rect.L').data(countsL).enter().append('rect')
+      .attr('class','L').attr('x',(_d,i)=>xL(i)).attr('y',d=>yL(d))
+      .attr('width',xL.bandwidth()).attr('height',d=>ih-yL(d))
+      .attr('fill','currentColor').attr('opacity',0.8)
+      .on('mouseenter',(ev,d,i)=>showTip(ev,{Distribution:left,Bin:i,Count:d}))
+      .on('mousemove',moveTip).on('mouseleave',()=>tip.style('display','none'));
+    g.append('g').attr('transform',`translate(0,${ih})`).call(d3.axisBottom(xL).tickFormat(()=>'')); // clean x
+    g.append('g').call(d3.axisLeft(yL).ticks(4));
+
+    // right
+    g.selectAll('rect.R').data(countsR).enter().append('rect')
+      .attr('class','R').attr('x',(_d,i)=>xR(i)).attr('y',d=>yR(d))
+      .attr('width',xR.bandwidth()).attr('height',d=>ih-yR(d))
+      .attr('fill','currentColor').attr('opacity',0.8)
+      .on('mouseenter',(ev,d,i)=>showTip(ev,{Distribution:right,Bin:i,Count:d}))
+      .on('mousemove',moveTip).on('mouseleave',()=>tip.style('display','none'));
+    g.append('g').attr('transform',`translate(0,${ih})`).call(d3.axisBottom(xR).tickFormat(()=>'')); // clean x
+  }
+
+  // ---------- Metrics / Graph helpers ----------
+  function degreeUndirected(undEdges){
+    const deg = new Map();
+    for (const e of undEdges){ inc(deg, e.u); inc(deg, e.v); }
+    return deg;
+  }
+  function assortativity(undEdges, deg){
+    const xs=[], ys=[];
+    for (const e of undEdges){
+      const k1=deg.get(e.u)||0, k2=deg.get(e.v)||0;
+      xs.push(k1); ys.push(k2);
+      xs.push(k2); ys.push(k1); // symmetrize
+    }
+    return pearson(xs, ys);
+  }
+  function bipartiteStats(links, idMap){
+    let across=0, total=0;
+    for (const e of links){
+      const s=idMap.get(idOf(e.source)), t=idMap.get(idOf(e.target));
+      if (!s || !t) continue;
+      total++;
+      if ((s.type==='agent') !== (t.type==='agent')) across++;
+    }
+    const share = total? (across/total): 0;
+    return {pure: share>0.98, shareAcross: share};
+  }
+  function bowTie(nodeIds, edges){
+    const out = new Map(nodeIds.map(id=>[id,[]]));
+    const rev = new Map(nodeIds.map(id=>[id,[]]));
+    for (const {s,t} of edges){ if(out.has(s)&&out.has(t)){ out.get(s).push(t); rev.get(t).push(s);} }
+    // Kosaraju
+    const visited=new Set(), order=[];
+    for (const id of nodeIds) if(!visited.has(id)) dfs1(id, out, visited, order);
+    const comp=new Map(), visited2=new Set(); let compIdx=0;
+    for (let i=order.length-1; i>=0; i--){ const id=order[i]; if(!visited2.has(id)){ dfs2(id,rev,visited2,comp,compIdx); compIdx++; } }
+    // largest SCC id
+    const counts=new Array(compIdx).fill(0);
+    for (const [_,c] of comp) counts[c]++;
+    let sccId=-1, sccSize=0; for (let i=0;i<counts.length;i++) if(counts[i]>sccSize){ sccSize=counts[i]; sccId=i; }
+    const sccSet=new Set([...comp].filter(([_,c])=>c===sccId).map(([id,_])=>id));
+    // reachability from/to SCC
+    const canReachSCC = reachSet(nodeIds, out, id=>sccSet.has(id));
+    const reachedFromSCC = new Set(); {
+      const q=[...sccSet]; const seen=new Set(q);
+      while(q.length){ const u=q.shift(); reachedFromSCC.add(u); for(const v of out.get(u)||[]){ if(!seen.has(v)){ seen.add(v); q.push(v);} } }
+    }
+    let IN=0, OUT=0, SCC=sccSet.size, T=0, D=0;
+    for (const id of nodeIds){
+      if (sccSet.has(id)) continue;
+      const reachesCore = canReachSCC.has(id);
+      const fromCore = reachedFromSCC.has(id);
+      if (reachesCore && !fromCore) IN++;
+      else if (!reachesCore && fromCore) OUT++;
+      else if (!reachesCore && !fromCore) D++;
+      else T++;
+    }
+    return {in:IN, scc:SCC, out:OUT, tendrils:T, disc:D};
+  }
+  function dfs1(u, out, vis, order){ const st=[u]; const itStack=[]; while(st.length){ const x=st.pop(); if(x===null){ order.push(itStack.pop()); continue;} if(vis.has(x)) continue; vis.add(x); st.push(null); itStack.push(x); const arr=out.get(x)||[]; for(let i=0;i<arr.length;i++) if(!vis.has(arr[i])) st.push(arr[i]); } }
+  function dfs2(u, rev, vis, comp, cid){ const st=[u]; let cnt=0; while(st.length){ const x=st.pop(); if(vis.has(x)) continue; vis.add(x); comp.set(x,cid); cnt++; for(const v of rev.get(x)||[]) if(!vis.has(v)) st.push(v); } return cnt; }
+  function reachSet(nodeIds, out, isTarget){
+    const reach=new Set();
+    const rev = new Map(nodeIds.map(id=>[id,[]]));
+    for (const [u,arr] of out){ for(const v of arr){ rev.get(v).push(u); } }
+    const q=[]; const seen=new Set();
+    for (const id of nodeIds){ if(isTarget(id)){ q.push(id); seen.add(id);} }
+    while(q.length){ const x=q.shift(); for (const p of rev.get(x)||[]){ if(!seen.has(p)){ seen.add(p); q.push(p);} } }
+    return seen;
+  }
+  function HITS(agents, auctions, links, iters=20){
+    const Aids = agents.map(a=>a.id), Uids = auctions.map(a=>a.id);
+    const id2iA=new Map(Aids.map((id,i)=>[id,i])), id2iU=new Map(Uids.map((id,i)=>[id,i]));
+    const A = new Array(Aids.length).fill(0).map(()=>[]);   // agent -> auctions
+    const AT= new Array(Uids.length).fill(0).map(()=>[]);   // auction -> agents (transpose)
+    for (const e of links){
+      const s=idOf(e.source), t=idOf(e.target);
+      if (e.rel==='bid'){ const i=id2iA.get(s), u=id2iU.get(t); if(i!=null && u!=null){ A[i].push(u); AT[u].push(i);} }
+      else if (e.rel==='assignment'){ const u=id2iU.get(s), i=id2iA.get(t); if(u!=null && i!=null){ AT[u].push(i); A[i].push(u);} }
+    }
+    let h=new Array(A.length).fill(1), a=new Array(AT.length).fill(1);
+    for (let it=0; it<iters; it++){
+      a = a.map((_v,u)=>0);
+      for (let i=0;i<A.length;i++) for(const u of A[i]) a[u]+=h[i];
+      h = h.map((_v,i)=>0);
+      for (let i=0;i<A.length;i++) for (const u of A[i]) h[i]+=a[u];
+      const hn = Math.hypot(...h) || 1, an = Math.hypot(...a) || 1;
+      h = h.map(v=>v/hn); a = a.map(v=>v/an);
+    }
+    return { hubs: Aids.map((id,i)=>[id,h[i]]), auth: Uids.map((id,i)=>[id,a[i]]) };
+  }
+  function fillAndAvg(links, nodes){
+    const activeA = new Set();
+    let bids=0, assigns=0;
+    for (const e of (links||[])){
+      if (e.rel==='bid'){ bids++; activeA.add(idOf(e.target)); }
+      else if (e.rel==='assignment'){ assigns++; activeA.add(idOf(e.source)); }
+    }
+    const denom = Math.max(1, activeA.size);
+    return { fill: assigns/denom, avgBids: bids/denom };
+  }
+
+  // ---------- Export (compose charts into one SVG, no overlaps) ----------
+  document.getElementById('p4-export').addEventListener('click', () => {
+    const charts = [
+      {sel:'#p4-scatter', label:'scatter'},
+      {sel:'#p4-bowtie',  label:'bowtie'},
+      {sel:'#p4-histos',  label:'histos'}
+    ];
+    const pad = 24;
+    const groups = [];
+    let xOffset = 0, maxH = 0;
+
+    charts.forEach(({sel})=>{
+      const svg = document.querySelector(sel);
+      if (!svg) return;
+      const g = svg.querySelector('svg > g') || svg.querySelector('g');
+      if (!g) return;
+      const clone = g.cloneNode(true);
+      const bbox = g.getBBox ? g.getBBox() : {x:0,y:0,width:svg.clientWidth,height:svg.clientHeight};
+      groups.push({node:clone, bbox});
+      xOffset += bbox.width + pad;
+      maxH = Math.max(maxH, bbox.height);
+    });
+    const totalW = groups.reduce((acc,g)=> acc + g.bbox.width, 0) + pad*(groups.length+1);
+    const totalH = maxH + pad*2;
+
+    const master = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    master.setAttribute('xmlns','http://www.w3.org/2000/svg');
+    master.setAttribute('width', totalW);
+    master.setAttribute('height', totalH);
+    master.setAttribute('viewBox', `0 0 ${totalW} ${totalH}`);
+
+    // global style for portability
+    const style = document.createElementNS('http://www.w3.org/2000/svg','style');
+    style.textContent = `text{font-family:${JSON.stringify(getComputedStyle(document.body).fontFamily)};font-size:12px}`;
+    master.appendChild(style);
+
+    let x = pad;
+    for (const g of groups){
+      const wrap = document.createElementNS('http://www.w3.org/2000/svg','g');
+      wrap.setAttribute('transform', `translate(${x - (g.bbox.x||0)}, ${pad - (g.bbox.y||0)})`);
+      wrap.appendChild(g.node);
+      master.appendChild(wrap);
+      x += g.bbox.width + pad;
+    }
+
+    const str = new XMLSerializer().serializeToString(master);
+    const blob = new Blob([str], {type:'image/svg+xml;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href=url; a.download='network-fingerprint.svg';
+    document.body.appendChild(a); a.click();
+    setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 0);
+  });
+
+  // ---------- Utils ----------
+  function linreg(points){ // [[x,y]]
+    const n=points.length||1;
+    let sx=0, sy=0, sxx=0, sxy=0;
+    for (const [x,y] of points){ if(!isFinite(x)||!isFinite(y)) continue; sx+=x; sy+=y; sxx+=x*x; sxy+=x*y; }
+    const denom = (n*sxx - sx*sx)||1;
+    const m = (n*sxy - sx*sy)/denom;
+    const b = (sy - m*sx)/n;
+    return {m,b};
+  }
+  function pearson(x,y){
+    const n=Math.min(x.length,y.length);
+    if (!n) return 0;
+    let sx=0, sy=0, sxx=0, syy=0, sxy=0;
+    for (let i=0;i<n;i++){ const a=+x[i]||0, b=+y[i]||0; sx+=a; sy+=b; sxx+=a*a; syy+=b*b; sxy+=a*b; }
+    const num = n*sxy - sx*sy;
+    const den = Math.sqrt((n*sxx - sx*sx)*(n*syy - sy*sy)) || 1;
+    return num/den;
+  }
+  function gini(arr){
+    const xs = arr.map(v=>+v||0).filter(v=>isFinite(v)).sort((a,b)=>a-b);
+    const n = xs.length; if (!n) return 0;
+    const sum = xs.reduce((a,b)=>a+b,0) || 1;
+    let cum=0, B=0;
+    for (let i=0;i<n;i++){ cum += xs[i]; B += cum; }
+    return 1 + 1/n - 2*(B/(n*sum));
+  }
+  function idOf(x){ return (x && typeof x==='object') ? (x.id ?? String(x)) : String(x); }
+  function inc(m,k){ m.set(k, (m.get(k)||0)+1); }
+  function showTip(ev, obj){
+    const rows = Object.entries(obj||{}).map(([k,v])=> `<div><strong>${esc(k)}</strong>: ${esc(v)}</div>`).join('');
+    tip.style('display','block').html(rows); moveTip(ev);
+  }
+  function moveTip(ev){
+    // relative to panel body
+    const body = svgHistos.node().closest('.body');
+    const r = body.getBoundingClientRect();
+    tip.style('left', (ev.clientX - r.left + 12) + 'px').style('top', (ev.clientY - r.top + 12) + 'px');
+  }
+  function fmt2(x){ const n=+x||0; return Math.abs(n)>=1000? d3.format('.3s')(n): d3.format('.2f')(n); }
+  function fmt3(x){ return d3.format('.3f')(+x||0); }
+  function fmtPct(x){ return d3.format('.2p')((+x)||0); }
+  function esc(s){ return (s+'').replace(/[&<>\"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;','\'':'&#39;'}[m])); }
+  function css(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+})();
+</script>

@@ -1,0 +1,692 @@
+
+<div class="panel-card">
+  <header>
+    <div style="font-weight:700">Economic Network Overview</div>
+    <div class="ctrl" style="gap:14px;flex-wrap:wrap">
+      <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" data-rel="bid" checked> Bids</label>
+      <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" data-rel="assignment" checked> Assignments</label>
+      <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" data-rel="owner" checked> Auctions</label>
+
+      <label style="display:flex;align-items:center;gap:6px;margin-left:18px;"><input id="p1-curves" type="checkbox" checked> Curves</label>
+      <label style="display:flex;align-items:center;gap:6px;"><input id="p1-clusters" type="checkbox" checked> Clusters</label>
+
+      <button id="p1-export" class="icon-btn" title="Export SVG" aria-label="Export SVG">
+        <i class="fa-solid fa-file-arrow-down"></i><span class="label">SVG</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="body" style="display:flex;gap:12px;min-height:0">
+    <!-- Cluster list / details -->
+    <aside id="p1-cluster-pane" style="flex:0 0 280px;min-width:220px;max-width:360px;border:2px solid var(--ink);background:#fff;display:flex;flex-direction:column;min-height:0">
+      <div style="padding:10px;border-bottom:2px solid var(--ink);font-weight:700;display:flex;align-items:center;justify-content:space-between">
+        <span>Clusters</span>
+        <small style="color:var(--muted)">click to focus</small>
+      </div>
+      <div id="p1-cluster-scroll" style="overflow:auto;padding:8px;display:flex;flex-direction:column;gap:8px"></div>
+    </aside>
+
+    <div id="p1-wrap" class="panel-graph" style="border:2px solid var(--ink);position:relative;flex:1 1 auto;min-width:0">
+      <div class="overlay" id="p1-overlay" style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(255,255,255,.6);border:2px dashed var(--ink);font-size:13px">No data</div>
+      <svg id="p1-svg" preserveAspectRatio="xMidYMid meet" style="display:block;width:100%;height:100%"></svg>
+      <div id="p1-tip" class="tooltip" style="display:none"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const wrap = d3.select('#p1-wrap');
+  const svg  = d3.select('#p1-svg');
+  const tip  = d3.select('#p1-tip');
+  const overlay = d3.select('#p1-overlay');
+  const pane = document.getElementById('p1-cluster-scroll');
+  const chkCurves   = document.getElementById('p1-curves');
+  const chkClusters = document.getElementById('p1-clusters');
+
+  let width = 800, height = 480;
+  const PAD_X = 56, PAD_Y = 26, PILL_Y = 22, BORDER_R = 10, MARGIN = 110;
+
+  let bgRect, hullLayer, lLayer, lblLayer, gLayer;
+  let hullSel, linkSel, labelSel, nodeSel;
+  let sim = null, linkForce = null;
+  let zoomState = d3.zoomIdentity, zoomBehavior;
+  let lastGraph = null;
+
+  // focus + cluster/color maps
+  let currentClusterOf = new Map(); // id -> cid (>=1)
+  let currentIdMap     = new Map(); // id -> node
+  let focusedCluster   = null;      // null or number (0=ALL)
+  let clustersList     = [];        // [{cid, nodes:[...], key, colorIndex}, ...] including cid=0
+
+  // stable colors based on cluster signature (persists across refreshes)
+  const colorIndexByKey = new Map(); // stableKey -> colorIndex
+  let nextColorIdx = 0;
+
+  const ACCENT = css('--accent') || '#2f5cf1';
+  const INK    = css('--ink')    || '#141414';
+  const CLRS   = ['#eaf2ff','#eaf7ef','#fff3e8','#fdeff7','#f2f1ff','#eefafc','#fdf8ff','#eef9f2','#f6eefc','#eaf6f9','#fff7f0','#eaf7f0'];
+
+  function initLayers() {
+    svg.selectAll('*').remove();
+
+    bgRect = svg.append('rect')
+      .attr('class','bg')
+      .attr('fill','transparent')
+      .attr('pointer-events','all')
+      .on('dblclick', () => { focusedCluster = null; highlightClusterRow(null); zoomToAll(400); applyFocusStyles(); });
+
+    const defs = svg.append('defs');
+    defs.append('marker').attr('id','p1-arrow').attr('viewBox','0 -5 10 10')
+      .attr('refX',10).attr('refY',0).attr('markerWidth',6).attr('markerHeight',6).attr('orient','auto')
+      .append('path').attr('d','M0,-5L10,0L0,5').attr('fill',INK);
+
+    hullLayer = svg.append('g').attr('class','hulls');
+    lLayer    = svg.append('g').attr('class','links');
+    lblLayer  = svg.append('g').attr('class','linklabels'); // textPath labels
+    gLayer    = svg.append('g').attr('class','nodes');
+
+    zoomBehavior = d3.zoom().scaleExtent([0.35, 2.5]).on('zoom', (e)=>{ zoomState = e.transform; applyZoom(); });
+    svg.call(zoomBehavior).call(zoomBehavior.transform, zoomState);
+
+    // Esc clears focus
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { focusedCluster = null; highlightClusterRow(null); zoomToAll(400); applyFocusStyles(); }});
+  }
+  function applyZoom(){
+    bgRect.attr('transform', zoomState);
+    hullLayer.attr('transform', zoomState);
+    lLayer.attr('transform', zoomState);
+    lblLayer.attr('transform', zoomState);
+    gLayer.attr('transform', zoomState);
+  }
+
+  function resize(){
+    const el = wrap.node();
+    width  = Math.max(320, el.clientWidth);
+    height = Math.max(260, el.clientHeight);
+    if (lastGraph) drawGraph(lastGraph, false);
+  }
+  new ResizeObserver(resize).observe(wrap.node());
+  window.addEventListener('gridstack:layout', resize);
+  window.addEventListener('load', resize);
+
+  // external data bus
+  window.addEventListener('engine:data', (ev) => {
+    if (window.__freezePanels) return; // respect freeze from index.html
+    const g = ev.detail?.graph;
+    if (!g || !Array.isArray(g.nodes)) {
+      overlay.text('No data — showing last good layout.').style('display', 'flex');
+      if (lastGraph) drawGraph(lastGraph, false);
+      return;
+    }
+    overlay.style('display','none');
+
+    // preserve positions where possible
+    if (lastGraph && lastGraph.nodes) {
+      const posCache = new Map(lastGraph.nodes.map(n => [n.id,{x:n.x,y:n.y,vx:n.vx||0,vy:n.vy||0}]));
+      g.nodes.forEach(n => {
+        const p = posCache.get(n.id);
+        if (p) { n.x=p.x; n.y=p.y; n.vx=p.vx; n.vy=p.vy; }
+      });
+    }
+
+    lastGraph = g;
+    drawGraph(g, true);
+  });
+
+  // toggles
+  document.querySelectorAll('[data-rel]').forEach(cb => cb.addEventListener('change', () => { if(lastGraph) drawGraph(lastGraph, false); }));
+  chkCurves.addEventListener('change',   () => { if(lastGraph) drawGraph(lastGraph, false); });
+  chkClusters.addEventListener('change', () => { if (!chkClusters.checked) focusedCluster = null; if(lastGraph) drawGraph(lastGraph, false); });
+
+  function drawGraph(raw, reheat){
+    if (!raw || !Array.isArray(raw.nodes)) return;
+
+    const allow = {
+      bid:        document.querySelector('[data-rel="bid"]').checked,
+      assignment: document.querySelector('[data-rel="assignment"]').checked,
+      owner:      document.querySelector('[data-rel="owner"]').checked,
+    };
+
+    // clone & size
+    const nodes = raw.nodes.map(n => ({...n}));
+    nodes.forEach(n => {
+      if (!isFinite(n.x) || !isFinite(n.y)) {
+        const side = (n.type === 'agent') ? 0.70 : 0.30;
+        n.x = width*side + (Math.random()-0.5)*60;
+        n.y = height*0.50 + (Math.random()-0.5)*60;
+        n.vx = 0; n.vy = 0;
+      }
+      n._w = 140; n._h = 48;
+    });
+
+    // --- NEW: deterministic agent numbering for labels ---
+    const agentsOnly = nodes.filter(n => n.type === 'agent').sort((a,b) => String(a.id).localeCompare(String(b.id)));
+    const agentIdx = new Map();
+    agentsOnly.forEach((n,i) => agentIdx.set(n.id, i+1)); // 1-based
+
+    // maps
+    const idMap = new Map(nodes.map(n => [n.id, n]));
+    currentIdMap = idMap;
+    const labelMap = new Map(nodes.map(n => [String(n.label || ''), n.id]));
+    const addrMap  = new Map(nodes.map(n => [String(n.meta?.address || ''), n.id]));
+    const resolveId = (ref) => {
+      const key = idOf(ref);
+      if (idMap.has(key)) return key;
+      if (addrMap.has(key)) return addrMap.get(key);
+      if (labelMap.has(key)) return labelMap.get(key);
+      return null;
+    };
+
+    // links normalize/filter
+    const allLinks = (raw.links||[]).filter(e => allow[e.rel || 'bid']).map(e => ({...e}));
+    const links = [];
+    for (const e of allLinks) {
+      const sid = resolveId(e.source);
+      const tid = resolveId(e.target);
+      if (!sid || !tid || !idMap.has(sid) || !idMap.has(tid)) continue;
+      links.push({...e, source: sid, target: tid});
+    }
+    if (!nodes.length){ if(sim) sim.stop(); clearAll(); return; }
+
+    // clusters: compute >=1 groups, then prepend cid=0 = ALL
+    const computed = chkClusters.checked ? computeClusters(nodes, links) : new Map(nodes.map(n=>[n.id, 1]));
+    currentClusterOf = computed;
+
+    const groups = groupByCluster(nodes, currentClusterOf);
+    clustersList = groups.map(g => {
+      const key = stableClusterKey(g.nodes.map(n=>n.id));
+      let colorIndex = colorIndexByKey.get(key);
+      if (colorIndex == null) { colorIndex = nextColorIdx++ % CLRS.length; colorIndexByKey.set(key, colorIndex); }
+      return { cid: g.id, nodes: g.nodes, key, colorIndex };
+    });
+    const allKey = '__ALL__';
+    if (!colorIndexByKey.has(allKey)) colorIndexByKey.set(allKey, 0);
+    clustersList.unshift({ cid: 0, nodes: nodes.slice(), key: allKey, colorIndex: colorIndexByKey.get(allKey) });
+
+    if (focusedCluster != null && !clustersList.some(c => c.cid === focusedCluster)) focusedCluster = 0;
+    renderClusterPane(nodes, links);
+
+    // ==== DRAW ====
+    const nodeKey = d => d.id;
+    const linkKey = d => `${idOf(d.source)}→${idOf(d.target)}|${d.rel||'bid'}`;
+    bgRect.attr('x', -10000).attr('y', -10000).attr('width', 20000).attr('height', 20000);
+
+    // HULLS
+    const hullGroups = clustersList.filter(c => c.cid !== 0 && c.nodes.length >= 3);
+    hullSel = hullLayer.selectAll('path.hull').data(hullGroups, d => d.cid);
+    hullSel.exit().remove();
+    const hullEnter = hullSel.enter().append('path').attr('class','hull')
+      .attr('stroke', INK).attr('stroke-width', 1.5).attr('fill-opacity', 0.55);
+    hullSel = hullEnter.merge(hullSel)
+      .attr('fill', d => CLRS[d.colorIndex % CLRS.length]);
+
+    // LINKS
+    linkSel = lLayer.selectAll('path.link').data(links, linkKey);
+    linkSel.exit().remove();
+    const linkEnter = linkSel.enter().append('path')
+      .attr('class', d => 'link ' + (d.rel||'bid'))
+      .attr('marker-end','url(#p1-arrow)')
+      .attr('fill','none')
+      .attr('stroke-linecap','round')
+      .attr('stroke', d => d.rel === 'assignment' ? ACCENT : '#2a2a2a')
+      .attr('stroke-opacity', d => d.rel === 'assignment' ? 0.9 : 0.35)
+      .attr('stroke-width', d => Math.max(1, Math.sqrt(+d.weight || +d.count || 1)))
+      .attr('id', (_d,i) => 'p1-edge-' + Math.random().toString(36).slice(2))
+      .on('mouseenter', (ev,d)=> {
+        const src = idMap.get(idOf(d.source));
+        const dst = idMap.get(idOf(d.target));
+        const amount = (d.meta && d.meta.amount != null) ? d.meta.amount : (d.weight||d.count||'');
+        const ts = (d.meta && d.meta.ts) ? new Date(d.meta.ts*1000).toLocaleString() : '';
+        const obj = (d.rel === 'bid')
+          ? {type:'bid', amount: fmt(amount||0), auction: labelAuction(dst), bidder: labelAgent(src), at: ts}
+          : (d.rel === 'owner')
+              ? {type:'owner', owner: labelAgent(src), auction: labelAuction(dst)}
+              : {type:'assignment', auction: labelAuction(src), winner: labelAgent(dst)};
+        showTip(ev, obj);
+      })
+      .on('mousemove', moveTip)
+      .on('mouseleave', hideTip);
+    linkSel = linkEnter.merge(linkSel);
+
+    // EDGE LABELS via textPath
+    labelSel = lblLayer.selectAll('text.elab').data(links, linkKey);
+    labelSel.exit().remove();
+    const lblEnter = labelSel.enter()
+      .append('text')
+      .attr('class','elab')
+      .attr('font-size', 10)
+      .attr('fill', '#333')
+      .attr('paint-order','stroke')
+      .attr('stroke','#fff')
+      .attr('stroke-width', 3)
+      .attr('opacity', 0.9);
+    labelSel = lblEnter.merge(labelSel);
+    labelSel.each(function(d) {
+      const path = lLayer.selectAll('path.link').filter(ld => linkKey(ld)===linkKey(d)).node();
+      const pid  = path ? path.getAttribute('id') : null;
+      const t = d3.select(this);
+      t.selectAll('textPath').remove();
+      const tp = t.append('textPath')
+        .attr('href', pid ? ('#'+pid) : null)
+        .attr('startOffset', '50%')
+        .attr('text-anchor', 'middle');
+      tp.text(edgeLabelText(d));
+    });
+
+    // NODES
+    nodeSel = gLayer.selectAll('g.node').data(nodes, nodeKey);
+    nodeSel.exit().remove();
+    const N = nodeSel.enter().append('g').attr('class', d => 'node '+(d.type||''))
+      .on('mouseenter', (ev,d)=>{
+        if (d.type === 'agent'){
+          showTip(ev,{Agent:labelAgent(d), address:d.meta?.address||d.id, PnL:fmt(d.meta?.pnl||0), bids:d.meta?.bids||0, wins:d.meta?.wins||0});
+        } else {
+          showTip(ev,{Auction:labelAuction(d), id:d.id, status:d.meta?.status||'-', owner:d.meta?.owner||'-', reward:fmt(d.meta?.reward||0), floor:fmt(d.meta?.floor||0), bids:d.meta?.bids||0});
+        }
+      })
+      .on('mousemove', moveTip)
+      .on('mouseleave', hideTip)
+      .on('dblclick', (_ev, d) => { focusClusterOfNode(d.id, true); })
+      .call(d3.drag()
+        .on('start', (event,d)=>{ 
+          if(!event.active) sim.alphaTarget(0.32).restart(); 
+          d.fx=d.x; d.fy=d.y; 
+          focusClusterOfNode(d.id, false);
+        })
+        .on('drag',  (event,d)=>{ d.fx=event.x; d.fy=event.y; })
+        .on('end',   (event,d)=>{ if(!event.active) sim.alphaTarget(0); d.fx=null; d.fy=null; if (focusedCluster!=null) zoomToCluster(focusedCluster, 250); })
+      );
+    N.append('rect').attr('class','main').attr('rx',BORDER_R).attr('ry',BORDER_R);
+    N.filter(d=> d.type==='agent').append('rect').attr('class','stripe').attr('width',6);
+    N.append('text').attr('class','nlabel').attr('text-anchor','middle').attr('dominant-baseline','middle').attr('font-size', 12);
+    N.append('text').attr('class','pill').attr('text-anchor','middle').attr('dominant-baseline','middle').attr('font-size', 11);
+    nodeSel = N.merge(nodeSel);
+
+    // --- NEW: display labels with agent_### and auction id included ---
+    nodeSel.select('text.nlabel')
+      .text(d => d.type==='agent' ? labelAgent(d) : labelAuction(d))
+      .attr('x', 0).attr('y', 0);
+
+    nodeSel.select('text.pill').attr('x', 0).attr('y', PILL_Y).text(d =>
+      d.type==='auction'
+        ? `${(d.meta?.status||'-').slice(0,1).toUpperCase()} | b:${d.meta?.bids||0}`
+        : `PnL: ${fmt(d.meta?.pnl||0)} • bids: ${d.meta?.bids||0}`
+    );
+
+    nodeSel.each(function(d){
+      const t = d3.select(this).select('text.nlabel').node();
+      const bb = t ? t.getBBox() : {width:80, height:12};
+      d._w = Math.max(bb.width + PAD_X*2, 120);
+      d._h = Math.max(bb.height + PAD_Y*2 + PILL_Y, 46);
+    });
+
+    nodeSel.each(function(d){
+      d3.select(this).select('rect.main')
+        .attr('x', -d._w/2).attr('y', -d._h/2).attr('width', d._w).attr('height', d._h)
+        .attr('fill', d.type==='auction' ? '#f7f9fb' : '#fff')
+        .attr('stroke', INK).attr('stroke-width', 1.6);
+      d3.select(this).select('rect.stripe')
+        .attr('x', -d._w/2).attr('y', -Math.min(28, d._h/2)).attr('height', Math.min(28, d._h))
+        .attr('fill', agentFill(d));
+    });
+
+    // forces
+    if (!linkForce) linkForce = d3.forceLink().id(d => d.id);
+    linkForce.links(links)
+      .distance(d => d.rel==='assignment'?240 : d.rel==='owner'?210 : 150)
+      .strength(0.7);
+
+    const collide = d3.forceCollide().radius(d => Math.hypot(d._w/2, d._h/2) + 22).iterations(5);
+
+    if (!sim) {
+      sim = d3.forceSimulation(nodes)
+        .alpha(0.75).alphaDecay(0.032).alphaMin(0.02)
+        .force('charge', d3.forceManyBody().strength(-460))
+        .force('link', linkForce)
+        .force('collide', collide)
+        .force('x', d3.forceX(d => d.type==='agent' ? width*0.74 : width*0.26).strength(0.12))
+        .force('y', d3.forceY(height*0.5).strength(0.065));
+    } else {
+      sim.nodes(nodes);
+      sim.force('link', linkForce);
+      sim.force('collide', collide);
+      sim.force('x', d3.forceX(d => d.type==='agent' ? width*0.74 : width*0.26).strength(0.12));
+      sim.force('y', d3.forceY(height*0.5).strength(0.065));
+      if (reheat) sim.alpha(Math.max(0.28, sim.alpha()*0.9));
+    }
+    sim.restart();
+
+    let tickCount = 0;
+    sim.on('tick', () => {
+      nodeSel.attr('transform', d => `translate(${d.x},${d.y})`);
+
+      // hulls
+      hullSel.attr('d', d => {
+        const pts = d.nodes.map(n => [n.x, n.y]);
+        const poly = (pts.length >= 3) ? d3.polygonHull(pts) : null;
+        if (!poly) return null;
+        const inflated = inflateHull(poly, 16);
+        return 'M' + inflated.map(p => p[0] + ',' + p[1]).join('L') + 'Z';
+      });
+
+      // links (curvy if enabled)
+      linkSel.attr('d', function(d){
+        const s = idMap.get(idOf(d.source));
+        const t = idMap.get(idOf(d.target));
+        if (!s || !t || !isFinite(s.x) || !isFinite(t.x)) return '';
+        const a = rectAnchors(s, t);
+        if (!chkCurves.checked) return `M${a.sx},${a.sy}L${a.tx},${a.ty}`;
+        const mx = (a.sx + a.tx)/2, my = (a.sy + a.ty)/2;
+        const dx = a.tx - a.sx, dy = a.ty - a.sy;
+        const len = Math.sqrt(dx*dx + dy*dy) || 1;
+        let nx = -dy/len, ny = dx/len;
+        const inter = (currentClusterOf.get(idOf(d.source)) !== currentClusterOf.get(idOf(d.target))) ? 1.4 : 1.0;
+        const k = Math.min(120, len*0.4) * 0.35 * inter;
+        const cx = mx + nx * k, cy = my + ny * k;
+        return `M${a.sx},${a.sy}Q${cx},${cy} ${a.tx},${a.ty}`;
+      });
+
+      tickCount++;
+      if (tickCount % 3 === 0) fitViewBox(nodes);
+      applyFocusStyles();
+    });
+
+    setTimeout(() => { sim.alpha(0.14); }, 200);
+    setTimeout(() => { sim.alpha(0.05); fitViewBox(nodes); }, 460);
+
+    applyZoom();
+
+    if (focusedCluster != null) {
+      if (focusedCluster === 0) zoomToAll(0);
+      else zoomToCluster(focusedCluster, 0);
+    }
+
+    // --- label helpers ---
+    function labelAgent(n){
+      const idx = agentIdx.get(n.id) || 1;
+      return `agent_${String(idx).padStart(3,'0')}`;
+    }
+    function labelAuction(n){
+      const base = n.label && !String(n.label).toLowerCase().includes(String(n.id)) ? n.label : 'Auction';
+      return `${base} (${n.id})`;
+    }
+  }
+
+  // ===== Cluster Pane =====
+  function renderClusterPane(allNodes, allLinks){
+    pane.innerHTML = '';
+    clustersList.forEach(c => {
+      const box = document.createElement('div');
+      box.className = 'clrow';
+      box.style.border = '2px solid var(--ink)';
+      box.style.background = CLRS[c.colorIndex % CLRS.length];
+      box.style.padding = '8px';
+      box.style.cursor = 'pointer';
+      box.style.display = 'grid';
+      box.style.gridTemplateColumns = '1fr auto';
+      box.style.gap = '6px';
+
+      const agents = c.nodes.filter(n=>n.type==='agent').length;
+      const auctions = c.nodes.length - agents;
+      const idSet = new Set(c.nodes.map(n=>n.id));
+      let bids=0, sum=0, assigns=0;
+      for (const e of (lastGraph?.links || [])){
+        const s=idOf(e.source), t=idOf(e.target);
+        if (!idSet.has(s) || !idSet.has(t)) continue;
+        if ((e.rel||'')==='bid'){ bids++; const a = +e.meta?.amount || +e.weight || +e.count || 0; sum += (isFinite(a)?a:0); }
+        if (e.rel==='assignment') assigns++;
+      }
+
+      box.innerHTML = `
+        <div><b>${c.cid===0 ? 'All network' : 'Cluster '+c.cid}</b><br/><span style="font-size:12px">agents ${agents}, auctions ${auctions}</span></div>
+        <div style="text-align:right"><span style="font-size:12px">bids ${bids}</span><br/><span style="font-size:12px">∑bid ${fmt(sum)}</span></div>
+      `;
+
+      box.addEventListener('click', () => {
+        focusedCluster = c.cid;
+        highlightClusterRow(c.cid);
+        applyFocusStyles();
+        if (c.cid === 0) zoomToAll(450); else zoomToCluster(c.cid, 450);
+        window.dispatchEvent(new CustomEvent('p1:focus-cluster', {
+          detail: { clusterId: c.cid, memberIds: c.nodes.map(n=>n.id), colorIndex: c.colorIndex }
+        }));
+      });
+
+      pane.appendChild(box);
+    });
+    highlightClusterRow(focusedCluster);
+  }
+
+  function highlightClusterRow(cid){
+    Array.from(pane.children).forEach(el => { el.style.outline = 'none'; el.style.boxShadow = 'none'; });
+    if (cid == null) return;
+    const idx = clustersList.findIndex(c => c.cid === cid);
+    if (idx >= 0 && pane.children[idx]) {
+      pane.children[idx].style.outline = '2px dashed var(--ink)';
+      pane.children[idx].style.boxShadow = '4px 4px 0 rgba(0,0,0,0.15)';
+    }
+  }
+
+  // ===== Focus styles =====
+  function applyFocusStyles(){
+    if (!nodeSel || !linkSel || !hullSel || !labelSel) return;
+    if (focusedCluster == null || focusedCluster === 0) {
+      nodeSel.attr('opacity', 1.0);
+      linkSel.attr('opacity', null);
+      labelSel.attr('opacity', 0.9);
+      hullSel.attr('opacity', 1.0);
+      return;
+    }
+    const entry = clustersList.find(c=>c.cid===focusedCluster);
+    const set = new Set(entry ? entry.nodes.map(n=>n.id) : []);
+    nodeSel.attr('opacity', d => set.has(d.id) ? 1.0 : 0.18);
+    linkSel.attr('opacity', d => (set.has(idOf(d.source)) && set.has(idOf(d.target))) ? 1.0 : 0.15);
+    labelSel.attr('opacity', d => (set.has(idOf(d.source)) && set.has(idOf(d.target))) ? 0.9 : 0.12);
+    hullSel.attr('opacity', d => (d.cid === focusedCluster ? 1.0 : 0.18));
+  }
+
+  // ===== Fit / Zoom helpers =====
+  function zoomToAll(duration=450){
+    const nodes = Array.from(currentIdMap.values());
+    applyTransformToBox(nodesToBox(nodes), duration);
+  }
+  function zoomToCluster(cid, duration=450){
+    const entry = clustersList.find(c=>c.cid===cid);
+    const nodes = entry ? entry.nodes : [];
+    applyTransformToBox(nodesToBox(nodes), duration);
+  }
+  function nodesToBox(nodes){
+    let minX=Infinity, minY=Infinity, maxX=-Infinity, maxY=-Infinity;
+    for (const n of nodes){
+      if (!isFinite(n.x) || !isFinite(n.y)) continue;
+      minX = Math.min(minX, n.x - n._w/2);
+      minY = Math.min(minY, n.y - n._h/2);
+      maxX = Math.max(maxX, n.x + n._w/2);
+      maxY = Math.max(maxY, n.y + n._h/2);
+    }
+    const pad = 80;
+    return {minX:minX-pad, minY:minY-pad, maxX:maxX+pad, maxY:maxY+pad};
+  }
+  function applyTransformToBox(box, duration=450){
+    const bw = Math.max(1, box.maxX - box.minX);
+    const bh = Math.max(1, box.maxY - box.minY);
+    const k = Math.max(0.35, Math.min(2.5, 0.92 * Math.min(width / bw, height / bh)));
+    const cx = (box.minX + box.maxX) / 2;
+    const cy = (box.minY + box.maxY) / 2;
+    const t = d3.zoomIdentity
+      .translate(width/2, height/2)
+      .scale(k)
+      .translate(-cx, -cy);
+    svg.transition().duration(duration).call(zoomBehavior.transform, t);
+  }
+
+  // ===== Clustering =====
+  function computeClusters(nodes, links){
+    const adj = new Map(nodes.map(n => [n.id, new Set()]));
+    for (const e of links) {
+      const s = idOf(e.source), t = idOf(e.target);
+      if (!adj.has(s) || !adj.has(t)) continue;
+      adj.get(s).add(t); adj.get(t).add(s);
+    }
+    const label = new Map(nodes.map((n,i)=>[n.id, i+1])); // start at 1 (reserve 0 for ALL)
+    for (let iter=0; iter<6; iter++){
+      let changed = 0;
+      for (const n of nodes){
+        const neigh = Array.from(adj.get(n.id) || []);
+        if (!neigh.length) continue;
+        const counts = new Map();
+        for (const v of neigh){
+          const L = label.get(v);
+          counts.set(L, (counts.get(L)||0)+1);
+        }
+        let bestL = label.get(n.id), bestC = -1;
+        counts.forEach((c,L)=>{ if(c>bestC){ bestC=c; bestL=L; } });
+        if (bestL !== label.get(n.id)){ label.set(n.id, bestL); changed++; }
+      }
+      if (changed === 0) break;
+    }
+    const uniq = Array.from(new Set(label.values())).sort((a,b)=>a-b);
+    const remap = new Map(uniq.map((L,i)=>[L, i+1])); // still >=1
+    const out = new Map();
+    for (const [id,L] of label) out.set(id, remap.get(L));
+    return out;
+  }
+  function groupByCluster(nodes, clusterOf){
+    const groups = new Map();
+    for (const n of nodes){
+      const cid = clusterOf.get(n.id) ?? 1;
+      if (!groups.has(cid)) groups.set(cid, []);
+      groups.get(cid).push(n);
+    }
+    return Array.from(groups, ([id, arr]) => ({id, nodes:arr}));
+  }
+
+  // ===== Geometry & helpers =====
+  function inflateHull(poly, r=16){
+    const n = poly.length;
+    if (n < 3) return poly;
+    const out = [];
+    for (let i=0;i<n;i++){
+      const p0 = poly[(i-1+n)%n], p1 = poly[i], p2 = poly[(i+1)%n];
+      const n1x = p1[1]-p0[1], n1y = -(p1[0]-p0[0]);
+      const n2x = p2[1]-p1[1], n2y = -(p2[0]-p1[0]);
+      const n1l = Math.hypot(n1x,n1y) || 1, n2l = Math.hypot(n2x,n2y) || 1;
+      const nx = n1x/n1l + n2x/n2l, ny = n1y/n1l + n2y/n2l;
+      const nl = Math.hypot(nx,ny) || 1;
+      out.push([ p1[0] + (nx/nl)*r, p1[1] + (ny/nl)*r ]);
+    }
+    return out;
+  }
+  function rectAnchors(s,t){
+    const sx = s.x, sy = s.y, tx = t.x, ty = t.y;
+    const dx = tx - sx, dy = ty - sy;
+    if (dx === 0 && dy === 0) return {sx,sy,tx,ty};
+    const adx = Math.abs(dx), ady = Math.abs(dy);
+    let oxs=0, oys=0;
+    if (adx / (s._w||1) > ady / (s._h||1)) oxs = (dx>0 ?  s._w/2 : -s._w/2);
+    else                                     oys = (dy>0 ?  s._h/2 : -s._h/2);
+    let oxt=0, oyt=0;
+    if (adx / (t._w||1) > ady / (t._h||1)) oxt = (dx>0 ? -t._w/2 :  t._w/2);
+    else                                     oyt = (dy>0 ? -t._h/2 :  t._h/2);
+    return { sx: sx+oxs, sy: sy+oys, tx: tx+oxt, ty: ty+oyt };
+  }
+  function edgeLabelText(d){
+    if ((d.rel||'') === 'bid') {
+      const a = (d.meta && d.meta.amount != null) ? d.meta.amount : (d.weight||d.count||'');
+      return a !== '' ? `bid ${fmt(a)}` : 'bid';
+    }
+    if (d.rel === 'owner') return 'owner';
+    if (d.rel === 'assignment') return 'assignment';
+    return d.rel || '';
+  }
+
+  // ===== Focus from node click (also emits event for p2) =====
+  function focusClusterOfNode(nodeId, zoomAlso=true){
+    const cid = (nodeId && currentClusterOf.get(nodeId)) || 0;
+    focusedCluster = cid;
+    highlightClusterRow(cid);
+    applyFocusStyles();
+    if (zoomAlso) { if (cid===0) zoomToAll(450); else zoomToCluster(cid, 450); }
+    const entry = clustersList.find(c=>c.cid===cid);
+    window.dispatchEvent(new CustomEvent('p1:focus-cluster', {
+      detail: { clusterId: cid, memberIds: entry ? entry.nodes.map(n=>n.id) : Array.from(currentIdMap.keys()), colorIndex: entry ? entry.colorIndex : colorIndexByKey.get('__ALL__') }
+    }));
+  }
+
+  // ===== Stable key for color persistence =====
+  function stableClusterKey(memberIds){
+    const ids = (memberIds || []).slice().sort();
+    const sample = ids.slice(0, 24).join('|'); // truncate for speed
+    return 'K' + hash(sample);
+  }
+
+  // tips & export
+  function moveTip(ev){
+    const r = wrap.node().getBoundingClientRect();
+    tip.style('left', (ev.clientX - r.left + 12) + 'px').style('top', (ev.clientY - r.top + 12) + 'px');
+  }
+  function showTip(ev,obj){
+    const rows = Object.entries(obj||{}).map(([k,v])=> `<div><strong>${esc(k)}</strong>: ${esc(v)}</div>`).join('');
+    tip.style('display','block').html(rows);
+    moveTip(ev);
+  }
+  function hideTip(){ tip.style('display','none'); }
+
+  document.getElementById('p1-export').addEventListener('click', () => {
+    const node = svg.node();
+    if (!node) return;
+    const clone = node.cloneNode(true);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+    const style = document.createElementNS('http://www.w3.org/2000/svg','style');
+    style.textContent = `
+      text { font-family: ${JSON.stringify(getComputedStyle(document.body).fontFamily || 'Helvetica, Arial, sans-serif')}; }
+      text.nlabel { font-size:12px; dominant-baseline:middle; text-anchor:middle; }
+      text.pill   { font-size:11px; dominant-baseline:middle; text-anchor:middle; }
+      .hull { mix-blend-mode: multiply; }
+    `;
+    const defs = clone.querySelector('defs') || clone.insertBefore(document.createElementNS('http://www.w3.org/2000/svg','defs'), clone.firstChild);
+    defs.appendChild(style);
+    const str = new XMLSerializer().serializeToString(clone);
+    const blob = new Blob([str], {type: 'image/svg+xml;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'economic-network.svg';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 0);
+  });
+
+  // utils
+  function idOf(x){ return (x && typeof x === 'object') ? (x.id ?? String(x)) : String(x); }
+  function agentFill(n){ const pnl=+((n.meta && n.meta.pnl) || 0); return pnl>0? '#0a7a5f' : pnl<0? '#b00020' : '#9aa0a6'; }
+  function fmt(x){ const n=+x||0; return (Math.abs(n)>=1000)? d3.format('.3s')(n): d3.format('.2f')(n); }
+  function esc(s){ return (s+'').replace(/[&<>\"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;','\'':'&#39;'}[m])); }
+  function css(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+  function hash(s){ let h=0; for (let i=0;i<s.length;i++){ h=((h<<5)-h)+s.charCodeAt(i); h|=0; } return Math.abs(h); }
+
+  function clearAll(){ hullLayer?.selectAll('*').remove(); lLayer?.selectAll('*').remove(); lblLayer?.selectAll('*').remove(); gLayer?.selectAll('*').remove(); }
+  function fitViewBox(nodes){
+    if (!nodes || !nodes.length) return;
+    let minX=Infinity, minY=Infinity, maxX=-Infinity, maxY=-Infinity;
+    for (const n of nodes){
+      if (!isFinite(n.x) || !isFinite(n.y)) continue;
+      minX = Math.min(minX, n.x - n._w/2);
+      minY = Math.min(minY, n.y - n._h/2);
+      maxX = Math.max(maxX, n.x + n._w/2);
+      maxY = Math.max(maxY, n.y + n._h/2);
+    }
+    const w = Math.max(1, (maxX - minX) + MARGIN*2);
+    const h = Math.max(1, (maxY - minY) + MARGIN*2);
+    const vx = minX - MARGIN;
+    const vy = minY - MARGIN;
+    svg.attr('viewBox', [vx, vy, w, h].join(' '));
+    bgRect.attr('x', vx).attr('y', vy).attr('width', w).attr('height', h);
+  }
+
+  initLayers();
+  resize();
+})();
+</script>

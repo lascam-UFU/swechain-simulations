@@ -1,0 +1,14 @@
+{
+  "generated_at": "2025-11-19T06:56:59Z",
+  "schema_version": "1.0.0",
+  "entries": [
+    {
+      "file_name": "trial_001.json",
+      "sha256": "b8b444731ab03b63a00df356c4d7433a4f520ca9baddb577f5f162bb215090e2",
+      "trial_id": "trial_001",
+      "problem_count": 200,
+      "agent_count": 20,
+      "random_seed": 1112
+    }
+  ]
+}

@@ -1,0 +1,182 @@
+
+<div class="panel-card">
+  <header>
+    <div>Leaderboard</div>
+    <div class="ctrl" style="gap:10px;flex-wrap:wrap">
+      <label style="display:flex;align-items:center;gap:6px">
+        Role
+        <select id="p5-role">
+          <option value="bidders" selected>Bidders</option>
+          <option value="auctioneers">Auctioneers</option>
+        </select>
+      </label>
+      <label style="display:flex;align-items:center;gap:6px">
+        Sort
+        <select id="p5-sort">
+          <option value="pnl" selected>PnL (desc)</option>
+          <option value="eff">Win % (desc)</option>
+          <option value="wins">Wins (desc)</option>
+          <option value="bids">Bids (desc)</option>
+          <option value="avg">Avg Bid (desc)</option>
+          <option value="name">Name (A→Z)</option>
+        </select>
+      </label>
+      <label style="display:flex;align-items:center;gap:6px">
+        Rows
+        <select id="p5-rows">
+          <option>10</option><option selected>20</option><option>50</option><option>100</option>
+        </select>
+      </label>
+      <label style="display:flex;align-items:center;gap:6px">
+        Filter
+        <input id="p5-q" placeholder="Name or address…" style="border:2px solid var(--ink);padding:4px 8px;width:220px"/>
+      </label>
+    </div>
+  </header>
+
+  <div class="body">
+    <div id="p5-wrap" style="display:flex;flex-direction:column;flex:1;min-height:0">
+      <div class="table-wrap" style="flex:1 1 auto;min-height:0;overflow:auto;border:2px solid var(--ink);background:#fff">
+        <table id="p5-table" style="width:100%;border-collapse:collapse">
+          <thead>
+            <tr>
+              <th style="position:sticky;top:0;background:#f4f6f8;border-bottom:2px solid var(--ink);padding:8px;width:44px">#</th>
+              <th style="position:sticky;top:0;background:#f4f6f8;border-bottom:2px solid var(--ink);padding:8px">Agent</th>
+              <th style="position:sticky;top:0;background:#f4f6f8;border-bottom:2px solid var(--ink);padding:8px">Address</th>
+              <th style="position:sticky;top:0;background:#f4f6f8;border-bottom:2px solid var(--ink);padding:8px;text-align:right">Bids</th>
+              <th style="position:sticky;top:0;background:#f4f6f8;border-bottom:2px solid var(--ink);padding:8px;text-align:right">Wins</th>
+              <th style="position:sticky;top:0;background:#f4f6f8;border-bottom:2px solid var(--ink);padding:8px;text-align:right">Win %</th>
+              <th style="position:sticky;top:0;background:#f4f6f8;border-bottom:2px solid var(--ink);padding:8px;text-align:right">Avg Bid</th>
+              <th style="position:sticky;top:0;background:#f4f6f8;border-bottom:2px solid var(--ink);padding:8px;text-align:right">PnL</th>
+              <th id="p5-auct-col" style="position:sticky;top:0;background:#f4f6f8;border-bottom:2px solid var(--ink);padding:8px;text-align:right">Auctions Owned</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div id="p5-note" style="padding-top:6px;color:var(--muted);font-size:12px"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const ddRole = document.getElementById('p5-role');
+  const ddSort = document.getElementById('p5-sort');
+  const ddRows = document.getElementById('p5-rows');
+  const inQ    = document.getElementById('p5-q');
+
+  const tbody  = document.querySelector('#p5-table tbody');
+  const note   = document.getElementById('p5-note');
+  const auctCol= document.getElementById('p5-auct-col');
+
+  let Graph = null, Metrics = null;
+
+  [ddRole, ddSort, ddRows].forEach(el => el.addEventListener('change', render));
+  inQ.addEventListener('input', render);
+
+  function short(a){ return a && a.length>16 ? a.slice(0,10) + '…' + a.slice(-6) : (a||''); }
+  function fmt(n){ n=+n||0; const a=Math.abs(n); if(a>=1e6) return (n/1e6).toFixed(2)+'M'; if(a>=1e3) return (n/1e3).toFixed(2)+'k'; return n.toFixed(2); }
+  function esc(s){ return (s==null?'':String(s)).replace(/[&<>\"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+  function buildDerived(){
+    if (!Graph) return {agents:[], byAddr:{}};
+
+    const agents = (Graph.nodes||[]).filter(n => n.type==='agent');
+    const bids   = (Graph.links||[]).filter(e => e.rel==='bid' && e.meta && e.meta.amount != null);
+    const auctions = (Graph.nodes||[]).filter(n => n.type==='auction');
+
+    // count auctions per owner (for Auctioneers view)
+    const ownedCount = {};
+    for (const a of auctions){
+      const owner = a.meta?.owner;
+      if (owner) ownedCount[owner] = (ownedCount[owner]||0)+1;
+    }
+
+    // aggregate avg bid per bidder
+    const bidAgg = {};
+    for (const e of bids){
+      const bidder = (typeof e.target === 'object') ? e.target.id : String(e.target);
+      const amt = +e.meta.amount || 0;
+      if (!bidAgg[bidder]) bidAgg[bidder] = {sum:0, n:0};
+      bidAgg[bidder].sum += amt;
+      bidAgg[bidder].n += 1;
+    }
+
+    // map agents with metrics
+    const rows = agents.map(a => {
+      const addr = a.id;
+      const label = a.label || a.meta?.name || addr;
+      const pnl = +a.meta?.pnl || 0;
+      const bidsN = +a.meta?.bids || 0;  // from engine stats
+      const wins = +a.meta?.wins || 0;   // from engine stats
+      const eff = bidsN>0 ? (wins/bidsN) : 0;
+      const avgBid = bidAgg[addr] ? (bidAgg[addr].sum / Math.max(1, bidAgg[addr].n)) : 0;
+      const owned = ownedCount[addr] || 0;
+
+      return {addr, label, pnl, bids:bidsN, wins, eff, avg:avgBid, owned};
+    });
+
+    return { agents: rows };
+  }
+
+  function render(){
+    const {agents} = buildDerived();
+    if (!agents) return;
+
+    // role filter: bidders vs auctioneers
+    const role = ddRole.value;
+    const filtered = agents.filter(r => {
+      if (role==='bidders') return r.bids > 0 || r.wins > 0 || r.avg > 0;
+      return r.owned > 0; // auctioneers
+    });
+
+    // text filter
+    const q = inQ.value.trim().toLowerCase();
+    const rows = q ? filtered.filter(r => r.label.toLowerCase().includes(q) || r.addr.toLowerCase().includes(q)) : filtered;
+
+    // sort
+    const s = ddSort.value;
+    rows.sort((a,b) => {
+      if (s==='name') return a.label.localeCompare(b.label);
+      if (s==='eff')  return (b.eff - a.eff) || (b.wins - a.wins) || (b.bids - a.bids);
+      if (s==='wins') return (b.wins - a.wins) || (b.bids - a.bids);
+      if (s==='bids') return (b.bids - a.bids) || (b.wins - a.wins);
+      if (s==='avg')  return (b.avg - a.avg) || (b.bids - a.bids);
+      // default pnl
+      return (b.pnl - a.pnl) || (b.wins - a.wins) || (b.bids - a.bids);
+    });
+
+    // show/hide auction-owned column depending on role
+    auctCol.style.display = (role==='auctioneers') ? '' : 'none';
+
+    const lim = parseInt(ddRows.value,10)||20;
+    const view = rows.slice(0, lim);
+
+    tbody.innerHTML = view.map((r,i)=>`
+      <tr>
+        <td style="padding:8px">${i+1}</td>
+        <td style="padding:8px">${esc(r.label)}</td>
+        <td style="padding:8px"><code>${esc(short(r.addr))}</code></td>
+        <td style="padding:8px;text-align:right">${r.bids}</td>
+        <td style="padding:8px;text-align:right">${r.wins}</td>
+        <td style="padding:8px;text-align:right">${(r.eff*100).toFixed(1)}%</td>
+        <td style="padding:8px;text-align:right">${fmt(r.avg)}</td>
+        <td style="padding:8px;text-align:right">${fmt(r.pnl)}</td>
+        <td style="padding:8px;text-align:right;${role==='auctioneers'?'':'display:none'}">${r.owned}</td>
+      </tr>
+    `).join('');
+
+    note.textContent = `Showing ${view.length} of ${rows.length} ${role} • total agents: ${(Graph?.nodes||[]).filter(n=>n.type==='agent').length}`;
+  }
+
+  // subscribe to shared bus (graph + metrics)
+  window.addEventListener('engine:data', (ev) => {
+    Graph = ev.detail?.graph || Graph;
+    Metrics = ev.detail?.metrics || Metrics;
+    render();
+  });
+
+  render();
+})();
+</script>

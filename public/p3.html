@@ -1,0 +1,230 @@
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+<div class="panel-card">
+  <header>
+ <div style="font-weight:700">Global Market Health</div>
+    <div class="ctrl" style="gap:14px;flex-wrap:wrap">
+      <label>Time
+        <select id="p3-window">
+          <option value="all" selected>Full trial</option>
+          <option value="24h">Last 24h</option>
+          <option value="6h">Last 6h</option>
+          <option value="1h">Last 1h</option>
+          <option value="15m">Last 15m</option>
+        </select>
+      </label>
+
+  <button id="p3-export" class="icon-btn" title="Export SVG" aria-label="Export SVG">
+          <i class="fa-solid fa-file-arrow-down"></i><span class="label">SVG</span>
+      </button>
+
+    </div>
+  </header>
+
+  <div class="body" style="flex-direction:column;gap:12px;padding:12px;min-height:0">
+    <!-- KPIs -->
+    <div id="p3-tiles" style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;min-height:56px"></div>
+
+    <!-- Charts -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:0">
+      <svg id="p3-scatter" style="width:100%;height:260px;border:2px solid var(--ink)"></svg>
+      <svg id="p3-lorenz"  style="width:100%;height:260px;border:2px solid var(--ink)"></svg>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $win = document.getElementById('p3-window');
+  const tiles = document.getElementById('p3-tiles');
+  const svgSc = d3.select('#p3-scatter');
+  const svgLo = d3.select('#p3-lorenz');
+
+  let lastGraph=null, lastMetrics=null;
+
+  // freeze-aware and data bus
+  window.addEventListener('engine:data', (ev)=>{
+    if (window.__freezePanels === true) return;
+    lastGraph   = ev.detail?.graph   || lastGraph;
+    lastMetrics = ev.detail?.metrics || lastMetrics;
+    // sync time window with global state
+    const tw = (EngineBus.state().timeWindow || 'all');
+    if ($win.value !== tw) $win.value = tw;
+    render();
+  });
+
+  // time window changes (notify others and recompute)
+  $win.addEventListener('change', () => {
+    const s = EngineBus.state();
+    if (s.timeWindow !== $win.value) { s.timeWindow = $win.value; EngineBus.emit(); }
+    const start = EngineBus.cutoffFromWindow($win.value);
+    const end = Math.floor(Date.now()/1000);
+    window.dispatchEvent(new CustomEvent('p0:window-changed', {detail:{start:start||0, end}}));
+    render();
+  });
+
+  // export: merge inner <g>s for portability
+  document.getElementById('p3-export').addEventListener('click', ()=>{
+    const g1 = d3.select('#p3-scatter').select('g').node()?.outerHTML || '';
+    const g2 = d3.select('#p3-lorenz').select('g').node()?.outerHTML || '';
+    const sheet = `<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="300">
+      <g transform="translate(0,0)">${g1}</g><g transform="translate(700,0)">${g2}</g></svg>`;
+    const blob=new Blob([sheet],{type:'image/svg+xml;charset=utf-8'}), url=URL.createObjectURL(blob);
+    const a=Object.assign(document.createElement('a'),{href:url,download:'p3-global-market-health.svg'});
+    document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(url); a.remove();},0);
+  });
+
+  function render(){
+    if (!lastGraph || !lastGraph.nodes) return;
+
+    const clusterOf = stampedOrLP(lastGraph.nodes, lastGraph.links||[]);
+    const win = $win.value || 'all';
+    const cut = EngineBus.cutoffFromWindow(win);
+
+    // active edges = bids + assignments
+    const active = (lastGraph.links||[]).filter(e=>{
+      if (e.rel!=='bid' && e.rel!=='assignment') return false;
+      if (!cut) return true;
+      const ts = e.meta?.ts; return (ts==null) ? true : (ts >= cut);
+    });
+
+    // window-aligned denominators
+    const activeAuctionIds = new Set(
+      active.flatMap(e => [idOf(e.source), idOf(e.target)])
+            .filter(id => (lastGraph.nodes.find(n => n.id===id)?.type !== 'agent'))
+    );
+    const auctionsN = Math.max(1, activeAuctionIds.size);
+    const bids      = active.filter(e=>e.rel==='bid');
+    const assigns   = active.filter(e=>e.rel==='assignment');
+
+    const Q    = modularityQ(lastGraph.nodes, active, clusterOf);
+    const fill = assigns.length / auctionsN;
+    const util = +lastMetrics?.summary?.utility_sum_reward || 0;
+    const pnlA = lastGraph.nodes.filter(n=>n.type==='agent').map(n=>+n.meta?.pnl||0);
+    const giniVal = gini(pnlA);
+    const avgBids = bids.length / auctionsN;
+
+    tiles.innerHTML = [
+      tile('<i class="fa-solid fa-cubes"></i> Modularity Q', fmt(Q)),
+      tile('<i class="fa-solid fa-square-check"></i> Fill', d3.format('.2p')(fill)),
+      tile('<i class="fa-solid fa-sack-dollar"></i> Utility', fmt(util)),
+      tile('<i class="fa-solid fa-chart-area"></i> PnL Gini', d3.format('.2f')(giniVal)),
+      tile('<i class="fa-solid fa-bars-staggered"></i> Avg bids/auction', fmt(avgBids))
+    ].join('');
+
+    // Global scatter: hub (HITS) vs PnL (windowed edges)
+    const hubs = hitsHubScores(lastGraph.nodes, active);
+    const pts = lastGraph.nodes.filter(n=>n.type==='agent').map(a=>({
+      x: hubs.get(a.id)||0, y:+a.meta?.pnl||0, name:a.label||a.id, bids:+a.meta?.bids||0, wins:+a.meta?.wins||0
+    }));
+    drawScatter(svgSc, pts, 'hub score', 'PnL', true);
+
+    // Lorenz of agent PnL
+    drawLorenz(svgLo, lorenz(pnlA), giniVal);
+  }
+
+  // ----- small helpers (scoped) -----
+  function idOf(x){ return (x && typeof x === 'object') ? (x.id ?? String(x)) : String(x); }
+  function fmt(x){ const n=+x||0; return (Math.abs(n)>=1000)? d3.format('.3s')(n): d3.format('.2f')(n); }
+  function tile(k,v){ return `<div class="badge" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>${k}</span><b>${v}</b></div>`; }
+
+  function stampedOrLP(nodes, links){
+    const out = new Map(); let stamped=false;
+    for (const n of nodes){ if (n.cluster!=null){ out.set(n.id,n.cluster); stamped=true; } }
+    if (stamped) return out;
+    return labelProp(nodes, links);
+  }
+  function labelProp(nodes, links){
+    const idSet=new Set(nodes.map(n=>n.id));
+    const adj=new Map(nodes.map(n=>[n.id,new Set()]));
+    for (const e of (links||[])){ const s=idOf(e.source), t=idOf(e.target);
+      if (!idSet.has(s)||!idSet.has(t)) continue; adj.get(s).add(t); adj.get(t).add(s); }
+    const lab=new Map(nodes.map((n,i)=>[n.id,i]));
+    for (let it=0; it<6; it++){
+      let ch=0; for (const n of nodes){
+        const nb=[...adj.get(n.id)||[]]; if(!nb.length) continue;
+        const cnt=new Map(); for(const v of nb){ const L=lab.get(v); cnt.set(L,(cnt.get(L)||0)+1); }
+        let best=lab.get(n.id), c=-1; cnt.forEach((v,L)=>{if(v>c){c=v;best=L;}}); if(best!==lab.get(n.id)){ lab.set(n.id,best); ch++; }
+      }
+      if(!ch) break;
+    }
+    const uniq=[...new Set(lab.values())]; const map=new Map(uniq.map((L,i)=>[L,i])); const out=new Map();
+    for (const [id,L] of lab) out.set(id,map.get(L)); return out;
+  }
+
+  function undirected(links){
+    const m=new Map(); for (const e of links){
+      const s=idOf(e.source), t=idOf(e.target); const a= s<t ? s+'|'+t : t+'|'+s;
+      const w= +e.meta?.amount || +e.count || +e.weight || 1; m.set(a,(m.get(a)||0)+w);
+    }
+    return [...m].map(([key,w])=>{const [s,t]=key.split('|'); return {s,t,w};});
+  }
+  function modularityQ(nodes, links, clusterOf){
+    const V=nodes.map(n=>n.id); const idx=new Map(V.map((id,i)=>[id,i]));
+    const U=undirected(links).filter(e=>idx.has(e.s)&&idx.has(e.t));
+    const n=V.length, m2=2*U.reduce((a,e)=>a+e.w,0); if(!n||!m2) return 0;
+    const deg=new Float64Array(n); for (const e of U){ deg[idx.get(e.s)]+=e.w; deg[idx.get(e.t)]+=e.w; }
+    const adj=new Map(); for (const e of U){ adj.set(idx.get(e.s)+'|'+idx.get(e.t),e.w); adj.set(idx.get(e.t)+'|'+idx.get(e.s),e.w); }
+    let Q=0; for(let i=0;i<n;i++){ for(let j=0;j<n;j++){
+      const same = (clusterOf.get(V[i])===clusterOf.get(V[j]))?1:0;
+      const Aij = adj.get(i+'|'+j)||0;
+      Q += (Aij - (deg[i]*deg[j])/m2) * same;
+    }} return Q/m2;
+  }
+
+  function gini(vals){
+    const x=vals.filter(v=>isFinite(v)).slice().sort((a,b)=>a-b); const n=x.length; if(!n) return 0;
+    let cum=0,sum=0; for(let i=0;i<n;i++){ sum+=x[i]; cum+=(i+1)*x[i]; } if(sum===0) return 0;
+    return (2*cum)/(n*sum) - (n+1)/n;
+  }
+  function lorenz(vals){
+    const x=vals.filter(v=>isFinite(v)).slice().sort((a,b)=>a-b); const n=x.length; if(!n) return [{p:0,L:0},{p:1,L:1}];
+    const sum=x.reduce((a,b)=>a+b,0)||1; let acc=0; const pts=[{p:0,L:0}];
+    for(let i=0;i<n;i++){ acc+=x[i]/sum; pts.push({p:(i+1)/n, L:acc}); } return pts;
+  }
+  function spearman(xs, ys){
+    function rank(a){ const idx=a.map((v,i)=>[v,i]).sort((x,y)=>x[0]-y[0]); const r=Array(a.length);
+      let i=0; while(i<idx.length){ let j=i; while(j+1<idx.length && idx[j+1][0]===idx[i][0]) j++;
+        const avg=(i+j+2)/2; for(let k=i;k<=j;k++) r[idx[k][1]]=avg; i=j+1; } return r; }
+    const rx=rank(xs), ry=rank(ys), n=xs.length||1; let num=0,sx=0,sy=0;
+    for(let i=0;i<n;i++){ num+=(rx[i]-(n+1)/2)*(ry[i]-(n+1)/2); sx+=(rx[i]-(n+1)/2)**2; sy+=(ry[i]-(n+1)/2)**2; }
+    return (num/Math.sqrt(sx*sy))||0;
+  }
+  function drawScatter(svgSel, data, xl, yl, showRho){
+    const el=svgSel.node(); const w=el.clientWidth||700, h=el.clientHeight||240, m={t:16,r:16,b:28,l:40};
+    svgSel.selectAll('*').remove(); const g=svgSel.append('g').attr('transform',`translate(${m.l},${m.t})`);
+    const iw=w-m.l-m.r, ih=h-m.t-m.b;
+    const x=d3.scaleLinear().domain(d3.extent(data,d=>d.x)||[0,1]).nice().range([0,iw]);
+    const y=d3.scaleLinear().domain(d3.extent(data,d=>d.y)||[0,1]).nice().range([ih,0]);
+    g.append('g').attr('transform',`translate(0,${ih})`).call(d3.axisBottom(x).ticks(5));
+    g.append('g').call(d3.axisLeft(y).ticks(5));
+    g.selectAll('circle').data(data).enter().append('circle')
+      .attr('cx',d=>x(d.x)).attr('cy',d=>y(d.y)).attr('r',3).attr('fill','currentColor').attr('opacity',0.75)
+      .append('title').text(d=>`${d.name}\n${xl}: ${fmt(d.x)}\n${yl}: ${fmt(d.y)}\nbids:${d.bids} wins:${d.wins}`);
+    g.append('text').attr('x',2).attr('y',-4).text(`${xl} ↔ ${yl}`).style('font-size','12px');
+    if (showRho){ const rho = spearman(data.map(d=>d.x), data.map(d=>d.y));
+      g.append('text').attr('x',iw-4).attr('y',-4).attr('text-anchor','end').text(`ρ=${d3.format('.2f')(rho)}`).style('font-size','12px'); }
+  }
+  function hitsHubScores(nodes, links, {iters=20}={}){
+    const agents=nodes.filter(n=>n.type==='agent'); const auctions=nodes.filter(n=>n.type!=='agent');
+    const id2iA=new Map(agents.map((n,i)=>[n.id,i])); const id2iU=new Map(auctions.map((n,i)=>[n.id,i]));
+    const A=new Array(agents.length).fill(0).map(()=>[]), AT=new Array(auctions.length).fill(0).map(()=>[]);
+    for (const e of links){
+      const s=idOf(e.source), t=idOf(e.target);
+      if (e.rel==='bid'){ const i=id2iA.get(s), u=id2iU.get(t); if(i!=null && u!=null){ A[i].push(u); AT[u].push(i); } }
+      else if (e.rel==='assignment'){ const u=id2iU.get(s), i=id2iA.get(t); if(u!=null && i!=null){ AT[u].push(i); A[i].push(u); } }
+    }
+    let h=new Float64Array(agents.length).fill(1/Math.max(1,agents.length));
+    let a=new Float64Array(auctions.length).fill(1/Math.max(1,auctions.length));
+    for (let it=0; it<iters; it++){
+      a.fill(0); for (let i=0;i<agents.length;i++) for (const u of A[i]) a[u]+=h[i];
+      h.fill(0); for (let u=0;u<auctions.length;u++) for (const i of AT[u]) h[i]+=a[u];
+      let hn=0, an=0; for (const v of h) hn+=v*v; for (const v of a) an+=v*v;
+      hn=Math.sqrt(hn)||1; an=Math.sqrt(an)||1;
+      for (let i=0;i<h.length;i++) h[i]/=hn; for (let u=0;u<a.length;u++) a[u]/=an;
+    }
+    const out=new Map(); agents.forEach((n,i)=> out.set(n.id, h[i])); return out;
+  }
+})();
+</script>

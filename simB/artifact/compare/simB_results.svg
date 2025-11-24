@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="720" viewBox="0 0 1100 720">
+  <style>
+    text {
+      font-family: "DejaVu Sans", "Helvetica", "Arial", sans-serif;
+      font-size: 12px;
+      fill: #222222;
+    }
+    .axis {
+      stroke: #333333;
+      stroke-width: 1;
+    }
+    .grid {
+      stroke: #dddddd;
+      stroke-width: 0.5;
+    }
+    .legend-label {
+      font-size: 11px;
+    }
+    .summary {
+      font-size: 11px;
+    }
+    .title {
+      font-size: 16px;
+      font-weight: bold;
+    }
+    .subtitle {
+      font-size: 12px;
+      fill: #555555;
+    }
+  </style>
+  <rect x="0" y="0" width="1100" height="720" fill="white"/>
+  <text class="title" x="550.0" y="40.0" text-anchor="middle">Simulation B — Neutral vs price-signal prompts</text>
+  <text class="subtitle" x="550.0" y="58.0" text-anchor="middle">Effect of price-signal prompts on coverage, price competition, and realized outsourcing cost</text>
+  <rect x="80.0" y="90.0" width="450.0" height="225.0" fill="#f9f9fb" stroke="#e0e0e0" stroke-width="1"/>
+  <text class="subtitle" x="305.0" y="112.0" text-anchor="middle">Auction coverage: completed auctions</text>
+  <line class="axis" x1="135.00" y1="130.00" x2="135.00" y2="279.00"/>
+  <line class="axis" x1="135.00" y1="279.00" x2="506.00" y2="279.00"/>
+  <line class="grid" x1="135.00" y1="279.00" x2="506.00" y2="279.00"/>
+  <text x="129.00" y="283.00" text-anchor="end">0%</text>
+  <line class="grid" x1="135.00" y1="204.50" x2="506.00" y2="204.50"/>
+  <text x="129.00" y="208.50" text-anchor="end">40%</text>
+  <line class="grid" x1="135.00" y1="130.00" x2="506.00" y2="130.00"/>
+  <text x="129.00" y="134.00" text-anchor="end">80%</text>
+  <rect x="205.49" y="143.55" width="81.62" height="135.45" fill="#1f77b4" fill-opacity="0.9"/>
+  <rect x="353.89" y="194.34" width="81.62" height="84.66" fill="#ff7f0e" fill-opacity="0.9"/>
+  <text x="246.30" y="295.00" text-anchor="middle">Neutral prompts</text>
+  <text x="394.70" y="295.00" text-anchor="middle">Price-signal prompts</text>
+  <text x="246.30" y="137.55" text-anchor="middle">72.7%</text>
+  <text x="394.70" y="188.34" text-anchor="middle">45.5%</text>
+  <rect x="570.0" y="90.0" width="450.0" height="225.0" fill="#f9f9fb" stroke="#e0e0e0" stroke-width="1"/>
+  <text class="subtitle" x="795.0" y="112.0" text-anchor="middle">Price competition: share of multi-bid auctions</text>
+  <line class="axis" x1="625.00" y1="130.00" x2="625.00" y2="279.00"/>
+  <line class="axis" x1="625.00" y1="279.00" x2="996.00" y2="279.00"/>
+  <line class="grid" x1="625.00" y1="279.00" x2="996.00" y2="279.00"/>
+  <text x="619.00" y="283.00" text-anchor="end">0%</text>
+  <line class="grid" x1="625.00" y1="204.50" x2="996.00" y2="204.50"/>
+  <text x="619.00" y="208.50" text-anchor="end">45%</text>
+  <line class="grid" x1="625.00" y1="130.00" x2="996.00" y2="130.00"/>
+  <text x="619.00" y="134.00" text-anchor="end">89%</text>
+  <rect x="695.49" y="143.55" width="81.62" height="135.45" fill="#1f77b4" fill-opacity="0.9"/>
+  <rect x="843.89" y="162.30" width="81.62" height="116.70" fill="#ff7f0e" fill-opacity="0.9"/>
+  <text x="736.30" y="295.00" text-anchor="middle">Neutral prompts</text>
+  <text x="884.70" y="295.00" text-anchor="middle">Price-signal prompts</text>
+  <text x="736.30" y="137.55" text-anchor="middle">81.2%</text>
+  <text x="884.70" y="156.30" text-anchor="middle">70.0%</text>
+  <rect x="80.0" y="355.0" width="450.0" height="225.0" fill="#f9f9fb" stroke="#e0e0e0" stroke-width="1"/>
+  <text class="subtitle" x="305.0" y="377.0" text-anchor="middle">Price competition: mean best–second winning-price gap (token)</text>
+  <line class="axis" x1="135.00" y1="395.00" x2="135.00" y2="544.00"/>
+  <line class="axis" x1="135.00" y1="544.00" x2="506.00" y2="544.00"/>
+  <line class="grid" x1="135.00" y1="544.00" x2="506.00" y2="544.00"/>
+  <text x="129.00" y="548.00" text-anchor="end">0.0</text>
+  <line class="grid" x1="135.00" y1="469.50" x2="506.00" y2="469.50"/>
+  <text x="129.00" y="473.50" text-anchor="end">4.3</text>
+  <line class="grid" x1="135.00" y1="395.00" x2="506.00" y2="395.00"/>
+  <text x="129.00" y="399.00" text-anchor="end">8.5</text>
+  <rect x="205.49" y="408.55" width="81.62" height="135.45" fill="#1f77b4" fill-opacity="0.9"/>
+  <rect x="353.89" y="526.52" width="81.62" height="17.48" fill="#ff7f0e" fill-opacity="0.9"/>
+  <text x="246.30" y="560.00" text-anchor="middle">Neutral prompts</text>
+  <text x="394.70" y="560.00" text-anchor="middle">Price-signal prompts</text>
+  <text x="246.30" y="402.55" text-anchor="middle">7.75</text>
+  <text x="394.70" y="520.52" text-anchor="middle">1.00</text>
+  <rect x="570.0" y="355.0" width="450.0" height="225.0" fill="#f9f9fb" stroke="#e0e0e0" stroke-width="1"/>
+  <text class="subtitle" x="795.0" y="377.0" text-anchor="middle">Realized cost: mean cost per completed task (token per task)</text>
+  <line class="axis" x1="625.00" y1="395.00" x2="625.00" y2="544.00"/>
+  <line class="axis" x1="625.00" y1="544.00" x2="996.00" y2="544.00"/>
+  <line class="grid" x1="625.00" y1="544.00" x2="996.00" y2="544.00"/>
+  <text x="619.00" y="548.00" text-anchor="end">0.0</text>
+  <line class="grid" x1="625.00" y1="469.50" x2="996.00" y2="469.50"/>
+  <text x="619.00" y="473.50" text-anchor="end">15.5</text>
+  <line class="grid" x1="625.00" y1="395.00" x2="996.00" y2="395.00"/>
+  <text x="619.00" y="399.00" text-anchor="end">30.9</text>
+  <rect x="695.49" y="408.55" width="81.62" height="135.45" fill="#1f77b4" fill-opacity="0.9"/>
+  <rect x="843.89" y="492.95" width="81.62" height="51.05" fill="#ff7f0e" fill-opacity="0.9"/>
+  <text x="736.30" y="560.00" text-anchor="middle">Neutral prompts</text>
+  <text x="884.70" y="560.00" text-anchor="middle">Price-signal prompts</text>
+  <text x="736.30" y="402.55" text-anchor="middle">28.12</text>
+  <text x="884.70" y="486.95" text-anchor="middle">10.60</text>
+  <rect x="80.0" y="590.0" width="940.0" height="150.0" rx="7" ry="7" fill="#f5f5f7" stroke="#cccccc" stroke-width="1"/>
+  <text class="summary" x="100.0" y="616.0" text-anchor="start" font-weight="bold">Trial Summary and Interpretation</text>
+  <rect x="104.00" y="624.00" width="14" height="10" fill="#1f77b4" stroke="#111111" stroke-width="0.5"/>
+  <text class="summary" x="126.00" y="632.00" text-anchor="start">Neutral prompts (baseline condition)</text>
+  <rect x="364.00" y="624.00" width="14" height="10" fill="#ff7f0e" stroke="#111111" stroke-width="0.5"/>
+  <text class="summary" x="386.00" y="632.00" text-anchor="start">Price-signal prompts (intervention condition)</text>
+  <text class="summary" x="104.0" y="652.0" text-anchor="start">Neutral prompts (baseline trial): 22 auctions (16 with bids), 83 bids.</text>
+  <text class="summary" x="104.0" y="668.0" text-anchor="start">Price-signal prompts (intervention trial): 22 auctions (10 with bids), 92 bids.</text>
+  <text class="summary" x="104.0" y="684.0" text-anchor="start">Completion (cleared auctions): 72.7% → 45.5%.</text>
+  <text class="summary" x="104.0" y="700.0" text-anchor="start">Paired cleared auctions across both conditions: 10; in this trial, price-signal prompts have lower winning prices on 100.0% of them.</text>
+  <text class="summary" x="104.0" y="716.0" text-anchor="start">In this trial, price-signal prompts are associated with lower prices but also fewer cleared auctions.</text>
+</svg>

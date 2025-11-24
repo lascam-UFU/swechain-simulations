@@ -1,0 +1,44 @@
+
+<div class="panel-card" id="p7">
+  <header><div>Bids per Minute</div></header>
+  <div class="body">
+    <div id="p7-wrap" style="border:2px solid var(--ink);position:relative;min-height:200px;background:#fff">
+      <svg id="p7-svg" preserveAspectRatio="xMidYMid meet"></svg>
+      <div id="p7-empty" style="display:none;position:absolute;inset:0;align-items:center;justify-content:center;background:rgba(255,255,255,.6);border:2px dashed var(--ink);font-size:13px">No activity yet.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const wrap = document.getElementById('p7-wrap');
+  const svg = d3.select('#p7-svg');
+  const empty = document.getElementById('p7-empty');
+  let width=600, height=220, lastMetrics=null;
+
+  function resize(){
+    const r = wrap.getBoundingClientRect();
+    width = Math.max(280, r.width); height = Math.max(160, r.height);
+    svg.attr('viewBox', [0,0,width,height]).style('width','100%').style('height','100%');
+    draw();
+  }
+  new ResizeObserver(resize).observe(wrap);
+  window.addEventListener('gridstack:layout', resize);
+
+  function draw(){
+    svg.selectAll('*').remove();
+    const arr = lastMetrics?.bids_per_minute || lastMetrics?.BidsPerMinute || [];
+    if(!arr.length){ empty.style.display='flex'; return; }
+    empty.style.display='none';
+    const data = arr.map((y,i)=>({x:i, y:+y}));
+    const px = d3.scaleLinear().domain(d3.extent(data,d=>d.x)).range([30,width-10]);
+    const py = d3.scaleLinear().domain([0, d3.max(data,d=>d.y)||1]).nice().range([height-20, 10]);
+    const line = d3.line().x(d=>px(d.x)).y(d=>py(d.y));
+    svg.append('path').datum(data).attr('d', line).attr('fill','none').attr('stroke','#2f5cf1').attr('stroke-width',2);
+    svg.append('g').attr('transform',`translate(0,${height-20})`).call(d3.axisBottom(px).ticks(6)).selectAll('text').attr('font-size',10);
+    svg.append('g').attr('transform',`translate(30,0)`).call(d3.axisLeft(py).ticks(5)).selectAll('text').attr('font-size',10);
+  }
+
+  window.addEventListener('engine:data', ev => { if(ev.detail?.metrics){ lastMetrics = ev.detail.metrics; draw(); } });
+})();
+</script>

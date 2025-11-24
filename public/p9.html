@@ -1,0 +1,41 @@
+
+<div class="panel-card" id="p9">
+  <header>
+    <div>Engine / Chain Health</div>
+    <div class="ctrl" style="gap:10px;display:flex;align-items:center">
+      <button id="p9-refresh" style="padding:6px 10px;border:1px solid var(--ink);border-radius:8px;background:#f7f9fb;cursor:pointer">Refresh</button>
+    </div>
+  </header>
+  <div class="body" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:220px">
+    <div class="tile" style="border:2px solid var(--ink);padding:10px;background:#fff">
+      <div style="font-size:12px;color:#6b7280;margin-bottom:8px">Health</div>
+      <div id="p9-health" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;white-space:pre-wrap;word-break:break-word"></div>
+    </div>
+    <div class="tile" style="border:2px solid var(--ink);padding:10px;background:#fff">
+      <div style="font-size:12px;color:#6b7280;margin-bottom:8px">Module Params</div>
+      <div id="p9-params" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;white-space:pre-wrap;word-break:break-word"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const healthEl = document.getElementById('p9-health');
+  const paramsEl = document.getElementById('p9-params');
+  const refreshB = document.getElementById('p9-refresh');
+  let lastMetrics=null;
+
+  const j = v => JSON.stringify(v, null, 2);
+
+  async function refresh(){
+    try{
+      const h = await fetch('/health',{cache:'no-store'}).then(r=>r.json());
+      healthEl.textContent = j(h);
+    }catch(e){ healthEl.textContent = 'error loading /health'; }
+    paramsEl.textContent = j(lastMetrics?.other?.params || lastMetrics?.Other?.params || lastMetrics?.other || {});
+  }
+
+  window.addEventListener('engine:data', ev => { if(ev.detail?.metrics){ lastMetrics=ev.detail.metrics; refresh(); } });
+  refreshB.addEventListener('click', refresh);
+})();
+</script>

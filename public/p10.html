@@ -1,0 +1,45 @@
+
+<div class="panel-card" id="p10">
+  <header>
+    <div>Graphviz DOT Preview</div>
+    <div class="ctrl" style="gap:10px;display:flex;align-items:center;flex-wrap:wrap">
+      <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" data-k="bid" checked> Bids</label>
+      <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" data-k="assignment" checked> Assignments</label>
+      <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" data-k="owner" checked> Auctions</label>
+      <button id="p10-copy" style="padding:6px 10px;border:1px solid var(--ink);border-radius:8px;background:#f7f9fb;cursor:pointer">Copy</button>
+      <a id="p10-download" download="graph.dot" style="padding:6px 10px;border:1px solid var(--ink);border-radius:8px;background:#fff;cursor:pointer;text-decoration:none">Download</a>
+    </div>
+  </header>
+  <div class="body" style="padding:0">
+    <div id="p10-wrap" style="border:2px solid var(--ink);position:relative;min-height:220px;background:#fff">
+      <textarea id="p10-dot" style="width:100%;height:100%;min-height:220px;border:0;padding:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;outline:none;resize:none"></textarea>
+      <div id="p10-empty" style="display:none;position:absolute;inset:0;align-items:center;justify-content:center;background:rgba(255,255,255,.6);border:2px dashed var(--ink);font-size:13px">No DOT yet.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const ta = document.getElementById('p10-dot');
+  const empty = document.getElementById('p10-empty');
+  const copyB = document.getElementById('p10-copy');
+  const dl = document.getElementById('p10-download');
+
+  async function refresh(){
+    const allowed = Array.from(document.querySelectorAll('#p10 [data-k]')).filter(x=>x.checked).map(x=>x.getAttribute('data-k'));
+    const qs = allowed.length ? '?rel='+allowed.join(',') : '';
+    try{
+      const dot = await fetch('/graph.dot'+qs, {cache:'no-store'}).then(r=>r.text());
+      ta.value = dot; empty.style.display = dot.trim() ? 'none' : 'flex';
+      const blob = new Blob([dot], {type:'text/vnd.graphviz'});
+      dl.href = URL.createObjectURL(blob);
+    }catch(e){ ta.value = 'error loading /graph.dot'; empty.style.display='flex'; }
+  }
+
+  document.querySelectorAll('#p10 [data-k]').forEach(cb => cb.addEventListener('change', refresh));
+  copyB.addEventListener('click', async ()=>{ ta.select(); document.execCommand('copy'); ta.blur(); });
+
+  window.addEventListener('engine:data', refresh);
+  refresh();
+})();
+</script>

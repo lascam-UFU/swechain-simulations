@@ -1,0 +1,821 @@
+
+<div class="panel-card">
+  <header>
+    <div style="font-weight:700">Economic Network Details</div>
+    <div class="ctrl" style="gap:14px;flex-wrap:wrap">
+      <span style="font-size:12px;color:var(--muted)">Tip: zoom (wheel/pinch), hover nodes, ribbons & KPIs for explanations.</span>
+      <button id="p2-export" class="icon-btn" title="Export SVG" aria-label="Export SVG">
+        <i class="fa-solid fa-file-arrow-down"></i><span class="label">SVG</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="body" style="display:flex;gap:12px;min-height:0">
+    <aside id="p2-side" class="p2-side"
+      style="flex:0 0 300px;min-width:220px;max-width:360px;min-height:0;overflow:auto;background:#fff;border:2px solid var(--ink)">
+      <div id="p2-side-head" style="font-weight:700;margin:0 0 8px 0">
+        <i class="fa-solid fa-object-group"></i> Cluster —
+      </div>
+
+      <div id="p2-kpis" class="p2-kpis"></div>
+
+      <div class="p2-section">
+        <b><i class="fa-solid fa-user-astronaut"></i> Top Agents (PnL)</b>
+        <ol id="p2-top-agents"></ol>
+      </div>
+
+      <div class="p2-section">
+        <b><i class="fa-solid fa-gavel"></i> Top Auctions (#bids)</b>
+        <ol id="p2-top-auctions"></ol>
+      </div>
+
+      <div class="p2-section" style="font-size:12px;color:var(--muted)">
+        <b><i class="fa-solid fa-palette"></i> Color language</b>
+        <ul id="p2-color-legend"></ul>
+      </div>
+
+      <div class="p2-section" style="font-size:12px;color:var(--muted)">
+        <b><i class="fa-solid fa-circle-info"></i> Tips</b>
+        <ul id="p2-tips"></ul>
+      </div>
+    </aside>
+
+    <div id="p2-wrap" class="panel-graph" style="flex:1 1 auto;min-width:0;border:2px solid var(--ink);position:relative">
+      <svg id="p2-svg" style="display:block;width:100%;height:100%"></svg>
+      <div id="p2-tip" class="tooltip" style="display:none"></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  #p2-side.p2-side{ --pad:12px; padding:var(--pad); display:flex; flex-direction:column; gap:var(--pad); }
+  #p2-side .p2-section{ border-top:2px solid var(--ink); padding-top:var(--pad); }
+  #p2-kpis.p2-kpis{ display:grid; grid-template-columns:1fr; gap:var(--pad); }
+  #p2-side .kpi{ display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:var(--pad); border:2px solid var(--ink); background:#fff; min-height:42px; position:relative; }
+  #p2-side .kpi .label{ display:inline-flex; align-items:center; gap:8px; }
+  #p2-side .kpi .value{ font-weight:700; }
+  #p2-top-agents, #p2-top-auctions, #p2-tips, #p2-color-legend{
+    margin:6px 0 0 0; padding-left: calc(var(--pad) + 6px);
+  }
+  #p2-color-legend li{ display:flex; align-items:center; gap:8px; }
+  #p2-color-legend .swatch{ width:12px; height:12px; border:2px solid var(--ink); }
+
+  /* KPI tooltip formatting */
+  #p2-tip .tt-title{ font-weight:700; margin-bottom:4px; }
+  #p2-tip .tt-block{ margin:6px 0; line-height:1.25; }
+  #p2-tip .tt-mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  #p2-tip .tt-dim{ color: var(--muted); }
+</style>
+
+<script>
+(() => {
+  // DOM refs
+  const svg   = d3.select('#p2-svg');
+  const wrap  = d3.select('#p2-wrap');
+  const tip   = d3.select('#p2-tip');
+  const side  = d3.select('#p2-side');
+  const kpisBox = d3.select('#p2-kpis');
+  const sideHead = d3.select('#p2-side-head');
+  const topAgentsEl  = d3.select('#p2-top-agents');
+  const topAuctionsEl= d3.select('#p2-top-auctions');
+  const tipsEl = d3.select('#p2-tips');
+  const legendEl = d3.select('#p2-color-legend');
+
+  // palette (match p1)
+  const CLRS = ['#eaf2ff','#eaf7ef','#fff3e8','#fdeff7','#f2f1ff','#eefafc','#fdf8ff','#eef9f2'];
+  const INK  = css('--ink') || '#141414';
+  const ACC  = css('--accent') || '#2f5cf1';
+
+  // relation colors
+  const BID_CLR = '#7a7a7a';
+  const OWN_CLR = '#f39c12';
+  const ASN_CLR = ACC;
+
+  const AGENT_FILL   = '#ffffff';
+  const AUCTION_FILL = '#f7f9fb';
+
+  // state
+  let width = 800, height = 480, lastGraph=null, clusterOf = new Map(), grouped=[], currentCid=null;
+  let currentColorIdx = null;
+
+  // layers
+  // ZOOM/PAN: viewport layer (gViewport) will carry d3.zoom transform.
+  // gRoot stays centered relative to viewport size.
+  let gViewport, gRoot, gRim, gNodes, gLinks, gLegend;
+
+  // d3.zoom transform state
+  let zoomTransform = d3.zoomIdentity;
+
+  // Zoom/Pan behavior (enable both)
+  const zoom = d3.zoom()
+    .scaleExtent([0.7, 4])
+    .translateExtent([[-1e5, -1e5],[1e5, 1e5]]) // effectively unlimited pan
+    .wheelDelta(e => -e.deltaY * (e.deltaMode ? 120 : 1) / 120)
+    .on('zoom', (e) => {
+      zoomTransform = e.transform;
+      applyZoomPan();
+    });
+
+  // KPI TOOLTIP: rich explanations
+  const KPI_HELP = {
+    'internal density': {
+      title: 'Internal density',
+      def: 'Share of all possible in-cluster connections that actually exist.',
+      formula: 'unique_internal_undirected_edges ÷ (n · (n−1) / 2)',
+      range: '[0, 1]',
+      interpret: [
+        '≈0 → sparse/fragmented cluster',
+        '≈1 → near-clique; everyone connects to everyone'
+      ],
+      caveats: [
+        'Treats edges as undirected and unweighted for this score.',
+        'High density with few nodes can be misleading; compare with size.'
+      ],
+      example: 'If n=5 nodes and 7 unique internal edges: 7 / (5·4/2)=7/10=0.70'
+    },
+    'cut ratio': {
+      title: 'Cut ratio',
+      def: 'Fraction of edges touching the cluster that go to nodes outside it.',
+      formula: 'external_edges_touching_cluster ÷ all_edges_touching_cluster',
+      range: '[0, 1]',
+      interpret: [
+        'Low → self-contained cluster',
+        'High → outward-facing / bridge-heavy cluster'
+      ],
+      caveats: ['Sensitive to how the cluster boundary was formed.'],
+      example: '40 total touching edges, 10 external → 10/40=0.25'
+    },
+    'cluster fill': {
+      title: 'Cluster fill',
+      def: 'Allocation coverage for auctions in the cluster.',
+      formula: 'assignment_edges_involving_cluster_auctions ÷ #cluster_auctions',
+      range: '[0, 1]',
+      interpret: [
+        'Higher → more auctions reached allocation',
+        '≈0 → many auctions with no assignments'
+      ],
+      caveats: ['Assumes assignments are recorded as edges.'],
+      example: '20 auctions, 15 with assignments → 15/20=0.75'
+    },
+    'pnl gini': {
+      title: 'PnL Gini',
+      def: 'Inequality of agent PnL within the cluster.',
+      formula: '1 − 2·B/(n·Σ) + 1/n, where B is cumulative sum area',
+      range: '[0, 1]',
+      interpret: [
+        '0 → perfectly equal PnL',
+        '1 → one agent captures all PnL'
+      ],
+      caveats: ['Undefined if Σ=0; we report 0 in that case.'],
+      example: 'Equal PnL across agents → ≈0; one dominant winner → high.'
+    },
+    'pnl sum': {
+      title: 'PnL sum',
+      def: 'Total PnL across agents in the cluster.',
+      formula: 'Σ_i PnL_i',
+      range: 'Unbounded (can be ±)',
+      interpret: [
+        'Higher positive = strong aggregate performance',
+        'Negative = cluster losing overall'
+      ],
+      caveats: ['Compare with size; more agents can inflate totals.'],
+      example: 'Agents {5, −2, 3} → 6'
+    },
+    'pnl median': {
+      title: 'PnL median',
+      def: 'The middle agent’s PnL when sorted.',
+      formula: 'median(PnL_i)',
+      range: 'Unbounded (can be ±)',
+      interpret: [
+        'Robust summary resistant to outliers',
+        'Negative median → typical agent losing'
+      ],
+      caveats: ['Does not reflect extremes or skewness.'],
+      example: '{−4, 1, 12} → 1'
+    },
+    'competitiveness': {
+      title: 'Competitiveness',
+      def: 'Bidder diversity for this cluster’s auctions.',
+      formula: 'unique_bidding_agents_to_cluster_auctions ÷ total_bids_to_cluster_auctions',
+      range: '[0, 1]',
+      interpret: [
+        'Higher → more distinct bidders per bid (more competitive)',
+        'Lower → repeated bids by few agents'
+      ],
+      caveats: ['If bids are very numerous, ratio can be low even with many bidders.'],
+      example: '30 bids by 10 agents → 10/30=0.33'
+    },
+    'size (nodes)': {
+      title: 'Size (nodes)',
+      def: 'Count of agents + auctions in the cluster.',
+      formula: 'n_agents + n_auctions',
+      range: '1 … N',
+      interpret: [
+        'Context for other metrics: small dense vs. large sparse clusters behave differently.'
+      ],
+      caveats: ['Includes isolated nodes if present.'],
+      example: 'Agents 8 + Auctions 12 → 20'
+    }
+  };
+
+  function init(){
+    svg.selectAll('*').remove();
+
+    // Viewport (zoom/pan) -> Root (centered scene) -> layers
+    gViewport = svg.append('g').attr('class','viewport');   // carries d3.zoom transform
+    gRoot     = gViewport.append('g').attr('class','root'); // stays centered on resize
+    gRim      = gRoot.append('g').attr('class','rim');
+    gLinks    = gRoot.append('g').attr('class','links');
+    gNodes    = gRoot.append('g').attr('class','nodes');
+    gLegend   = gRoot.append('g').attr('class','legend');
+
+    // attach zoom (enables wheel zoom + drag-to-pan)
+    svg.call(zoom).on('dblclick.zoom', null);
+
+    new ResizeObserver(resize).observe(wrap.node());
+    window.addEventListener('gridstack:layout', resize);
+
+    // cluster focus sync (with color)
+    window.addEventListener('p1:focus-cluster', (ev) => {
+      if (ev.detail && typeof ev.detail.clusterId === 'number'){
+        currentCid = ev.detail.clusterId;
+        if (typeof ev.detail.colorIndex === 'number') currentColorIdx = ev.detail.colorIndex;
+        render();
+      }
+    });
+
+    // sidebar help
+    tipsEl.html(`
+      <li>Zoom with mouse wheel / trackpad / pinch. Drag to pan/move the radial.</li>
+      <li>Hover any KPI for a full definition, formula, range, interpretation, caveats, and an example.</li>
+      <li>Ribbons: <b style="color:${BID_CLR}">bids</b>, <b style="color:${OWN_CLR}">ownership</b>, <b style="color:${ASN_CLR}">assignments</b>.</li>
+    `);
+
+    // legend
+    legendEl.html(`
+      <li><span class="swatch" style="background:${AGENT_FILL}"></span> Agent node</li>
+      <li><span class="swatch" style="background:${AUCTION_FILL}"></span> Auction node</li>
+      <li><span class="swatch" style="background:${BID_CLR}"></span> Bid ribbon</li>
+      <li><span class="swatch" style="background:${OWN_CLR}"></span> Owner ribbon</li>
+      <li><span class="swatch" style="background:${ASN_CLR}"></span> Assignment ribbon</li>
+    `);
+
+    document.getElementById('p2-export').addEventListener('click', exportSVG);
+  }
+
+  // apply current zoom/pan transform to viewport; keep strokes readable
+  function applyZoomPan(){
+    gViewport.attr('transform', zoomTransform.toString());
+    gRoot.selectAll('circle, path, line, rect').attr('vector-effect','non-scaling-stroke');
+  }
+
+  function resize(){
+    const el = wrap.node();
+    width  = Math.max(360, el.clientWidth);
+    height = Math.max(320, el.clientHeight);
+    const cx = width/2, cy = height/2;
+    // re-center scene inside the viewport (pan offset preserved by gViewport transform)
+    gRoot.attr('transform', `translate(${cx},${cy})`);
+    applyZoomPan();
+    render();
+  }
+
+  // Data bus
+  window.addEventListener('engine:data', (ev) => {
+    if (window.__freezePanels) return;
+    const g = ev.detail?.graph;
+    if (!g || !Array.isArray(g.nodes)) return;
+    lastGraph = g;
+    clusterOf = computeClusters(g.nodes, g.links||[]);
+    grouped = groupByCluster(g.nodes, clusterOf);
+    if (currentCid == null){
+      currentCid = grouped.find(x => x.id===0)?.id ?? grouped.slice().sort((a,b)=>b.nodes.length-a.nodes.length)[0]?.id ?? 0;
+    }
+    render();
+  });
+
+  function render(){
+    if (!lastGraph || currentCid == null) return;
+
+    // color sync
+    const idx = (typeof currentColorIdx === 'number') ? currentColorIdx : (currentCid % CLRS.length);
+    side.style('background', CLRS[idx]);
+
+    // cluster scope
+    const nodes = (currentCid===0) ? lastGraph.nodes.slice()
+                                   : lastGraph.nodes.filter(n => (clusterOf.get(n.id) ?? -1) === currentCid);
+    const idMap = new Map(nodes.map(n => [n.id, n]));
+
+    // intra links only for radial
+    const linksIntra = (lastGraph.links||[])
+      .map(e => ({...e}))
+      .filter(e => idMap.has(idOf(e.source)) && idMap.has(idOf(e.target)));
+
+    // header + KPIs
+    sideHead.text(`Cluster ${currentCid} ${currentCid===0?'(All)':''}`);
+
+    const kpis = buildClusterKPIs(nodes, linksIntra, lastGraph);
+    kpisBox.html(kpis.map(d => kpi(d.label, d.value, d.icon)).join(''));
+
+    // KPI TOOLTIP: bind comprehensive tooltips
+    bindKpiTooltips();
+
+    fillRankings(nodes);
+
+    // stable agent numbering
+    const agentsOnly = nodes.filter(n => n.type==='agent').sort((a,b)=>String(a.id).localeCompare(String(b.id)));
+    const agentIdx = new Map(); agentsOnly.forEach((n,i)=>agentIdx.set(n.id, i+1));
+
+    drawChord(nodes, linksIntra, agentIdx);
+    drawLegend();
+  }
+
+  function bindKpiTooltips(){
+    kpisBox.selectAll('.kpi').each(function(){
+      const el = this;
+      const lab = (el.querySelector('.label')?.textContent || '').trim().toLowerCase();
+      const key = Object.keys(KPI_HELP).find(k => lab.startsWith(k));
+      if (!key) return;
+      const info = KPI_HELP[key];
+      const val = el.querySelector('.value')?.textContent || '';
+      const html = `
+        <div class="tt-title">${esc(info.title)}</div>
+        <div class="tt-block">${esc(info.def)}</div>
+        <div class="tt-block"><span class="tt-dim">Formula:</span> <span class="tt-mono">${esc(info.formula)}</span></div>
+        <div class="tt-block"><span class="tt-dim">Range:</span> ${esc(info.range)}</div>
+        <div class="tt-block"><span class="tt-dim">Interpretation:</span>
+          <ul style="margin:6px 0 0 16px">${info.interpret.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+        </div>
+        ${info.caveats?.length ? `<div class="tt-block"><span class="tt-dim">Caveats:</span>
+          <ul style="margin:6px 0 0 16px">${info.caveats.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+        <div class="tt-block"><span class="tt-dim">Example:</span> ${esc(info.example)}</div>
+        <div class="tt-block"><span class="tt-dim">Current value:</span> <b>${esc(val)}</b></div>
+      `;
+      el.addEventListener('mouseenter', (ev)=> showTipHTML(ev, html));
+      el.addEventListener('mousemove', moveTip);
+      el.addEventListener('mouseleave', hideTip);
+    });
+  }
+
+  function drawChord(nodes, links, agentIdx){
+    const PAD_INNER = 62;
+    const R = Math.min(width, height) * 0.5 - PAD_INNER;
+    const padAngle = 2 * Math.PI * 0.02;
+
+    // order
+    const deg = (n) => links.reduce((c,e)=> c + ((idOf(e.source)===n.id || idOf(e.target)===n.id)?1:0), 0);
+    const agents = nodes.filter(n=>n.type==='agent').sort((a,b)=>deg(b)-deg(a));
+    const auctions = nodes.filter(n=>n.type!=='agent').sort((a,b)=>deg(b)-deg(a));
+    const ordered = agents.concat(auctions);
+    const n = ordered.length || 1;
+
+    const angle = d3.scaleLinear().domain([0,n]).range([-Math.PI+padAngle, Math.PI-padAngle]);
+    ordered.forEach((d,i) => { d._theta = angle(i); d._x = R*Math.cos(d._theta); d._y = R*Math.sin(d._theta); });
+
+    // rim
+    gRim.selectAll('*').remove();
+    gRim.append('circle')
+      .attr('r', R)
+      .attr('fill','none')
+      .attr('stroke', INK)
+      .attr('stroke-opacity', .15)
+      .attr('stroke-dasharray','3,5');
+
+    // nodes
+    const nodeSel = gNodes.selectAll('g.node').data(ordered, d=>d.id);
+    nodeSel.exit().remove();
+    const N = nodeSel.enter().append('g').attr('class','node');
+    N.append('circle').attr('r', 6).attr('stroke', INK).attr('stroke-width', 1.2);
+    N.append('text').attr('class','nlabel').attr('font-size', 11).attr('text-anchor','middle');
+
+    const NM = N.merge(nodeSel)
+      .attr('transform', d=>`translate(${d._x},${d._y})`)
+      .on('mouseenter', (ev,d)=> {
+        const degD = degreeOf(d.id, links);
+        const { bidsTo, uniqOpp } = nodeBidContext(d.id, links);
+        const aidx = agentIdx.get(d.id);
+        const aid = String(d.id);
+        const agentLbl = `agent_${String(aidx||1).padStart(3,'0')}`;
+        const auctionLbl = (d.label && !String(d.label).includes(aid)) ? d.label : 'Auction';
+        const expl = (d.type==='agent')
+          ? {
+              Type: 'Agent',
+              Label: agentLbl,
+              Address: d.meta?.address || aid,
+              Degree: degD,
+              'Bids → auctions': bidsTo,
+              'Unique auctions': uniqOpp,
+              PnL: fmt(+d.meta?.pnl||0),
+              Bids: d.meta?.bids||0,
+              Wins: d.meta?.wins||0
+            }
+          : {
+              Type: 'Auction',
+              Label: `${auctionLbl} (${aid})`,
+              Owner: d.meta?.owner || '—',
+              Status: d.meta?.status || '—',
+              Reward: fmt(+d.meta?.reward||0),
+              Floor: fmt(+d.meta?.floor||0),
+              Degree: degD,
+              'Bids received': d.meta?.bids||0
+            };
+        showTip(ev, expl); focusNode(d.id, true);
+      })
+      .on('mousemove', moveTip)
+      .on('mouseleave', ()=> { hideTip(); focusNode(null, false); });
+
+    NM.select('circle').attr('fill', d => d.type==='agent' ? AGENT_FILL : AUCTION_FILL).attr('stroke', INK);
+
+    NM.select('text.nlabel')
+      .text(d => d.type==='agent'
+        ? `agent_${String(agentIdx.get(d.id)||1).padStart(3,'0')} (${shortAddr(d.meta?.address || d.id)})`
+        : `${(d.label && !String(d.label).includes(String(d.id)) ? d.label : 'Auction')} (${d.id})`
+      )
+      .attr('dy', d => (d._theta > -Math.PI/2 && d._theta < Math.PI/2) ? -12 : 16)
+      .attr('transform', d => {
+        const a = d._theta * 180/Math.PI;
+        return (d._theta > -Math.PI/2 && d._theta < Math.PI/2) ? `rotate(${a})` : `rotate(${a+180})`;
+      });
+
+    // ribbons
+    const idMap = new Map(ordered.map(n => [n.id, n]));
+    const linkKey = d => `${idOf(d.source)}→${idOf(d.target)}|${d.rel||'bid'}`;
+    const linkSel = gLinks.selectAll('path.ribbon').data(links, linkKey);
+    linkSel.exit().remove();
+    const L = linkSel.enter().append('path').attr('class','ribbon').attr('fill','none');
+    const LM = L.merge(linkSel);
+
+    LM.attr('stroke', d => d.rel==='assignment' ? ASN_CLR : d.rel==='owner' ? OWN_CLR : BID_CLR)
+      .attr('stroke-opacity', d => d.rel==='assignment' ? 0.95 : d.rel==='owner' ? 0.85 : 0.35)
+      .attr('stroke-width', d => Math.max(1.5, Math.sqrt(+d.weight || +d.count || +d.meta?.amount || 1)))
+      .attr('d', d => {
+        const s = idMap.get(idOf(d.source));
+        const t = idMap.get(idOf(d.target));
+        if (!s || !t) return '';
+        const p0 = polarPoint(s._theta, R);
+        const p3 = polarPoint(t._theta, R);
+        const bend = R * 0.62;
+        const c1 = polarPoint(s._theta, R - bend);
+        const c2 = polarPoint(t._theta, R - bend);
+        return `M${p0.x},${p0.y} C${c1.x},${c1.y} ${c2.x},${c2.y} ${p3.x},${p3.y}`;
+      })
+      .on('mouseenter', (ev,d)=> {
+        const s = idMap.get(idOf(d.source)), t = idMap.get(idOf(d.target));
+        const { amount, at } = edgeLabel(d);
+        const sIsAgent = s?.type==='agent', tIsAgent = t?.type==='agent';
+        const sName = sIsAgent
+          ? `agent_${String(agentIdx.get(s.id)||1).padStart(3,'0')} (${shortAddr(s.meta?.address || s.id)})`
+          : `${(s.label && !String(s.label).includes(String(s.id)) ? s.label : 'Auction')} (${s.id})`;
+        const tName = tIsAgent
+          ? `agent_${String(agentIdx.get(t.id)||1).padStart(3,'0')} (${shortAddr(t.meta?.address || t.id)})`
+          : `${(t.label && !String(t.label).includes(String(t.id)) ? t.label : 'Auction')} (${t.id})`;
+
+        const share = edgeShareWithinAuction(d, links);
+        const expl = {
+          Relation: (d.rel||'edge'),
+          From: sName,
+          To: tName,
+          Amount: amount,
+          Time: at || '—',
+          'Edge share (auction)': share,
+          Note: d.rel==='bid'
+              ? 'Bid from an agent to an auction (thicker ≈ more or larger).'
+              : d.rel==='assignment'
+                ? 'Allocation from auction to winner.'
+                : 'Ownership/creation relation.'
+        };
+        showTip(ev, expl); focusEdge(d, true);
+      })
+      .on('mousemove', moveTip)
+      .on('mouseleave', ()=> { hideTip(); focusEdge(null, false); });
+  }
+
+  function drawLegend(){
+    gLegend.selectAll('*').remove();
+    const pad = 8, w=160, h=64;
+    const g = gLegend.append('g').attr('transform', `translate(${-(width/2)+w/2+pad},${-(height/2)+h/2+pad})`);
+    g.append('rect').attr('x',-w/2).attr('y',-h/2).attr('width',w).attr('height',h)
+      .attr('fill','#fff').attr('stroke',INK).attr('stroke-width',2);
+    const rows = [
+      {y:-18, text:'Bid',  col:BID_CLR},
+      {y:  0, text:'Owner',col:OWN_CLR},
+      {y: 18, text:'Assign',col:ASN_CLR},
+    ];
+    rows.forEach(r=>{
+      g.append('line').attr('x1',-w/2+10).attr('x2',-w/2+46).attr('y1',r.y).attr('y2',r.y)
+        .attr('stroke',r.col).attr('stroke-width',3);
+      g.append('text').attr('x',-w/2+52).attr('y',r.y+4).text(r.text).attr('font-size',11);
+    });
+  }
+
+  // ---- metrics/helpers
+  function degreeOf(id, links){
+    let c=0; links.forEach(e=>{ if(idOf(e.source)===id || idOf(e.target)===id) c++; }); return c;
+  }
+  function nodeBidContext(id, links){
+    let bidsTo=0, set = new Set();
+    links.forEach(e=>{
+      if ((e.rel||'')==='bid' && (idOf(e.source)===id || idOf(e.target)===id)){
+        bidsTo++;
+        set.add(idOf(e.source)===id ? idOf(e.target) : idOf(e.source));
+      }
+    });
+    return { bidsTo, uniqOpp:set.size };
+  }
+  function edgeShareWithinAuction(edge, links){
+    const s = idOf(edge.source), t = idOf(edge.target);
+    const auctionId = (edge.rel==='bid' || edge.rel==='owner') ? t : (edge.rel==='assignment' ? s : null);
+    if (!auctionId) return '—';
+    const relevant = links.filter(e => idOf(e.source)===auctionId || idOf(e.target)===auctionId);
+    const total = relevant.length || 1;
+    const key = `${s}→${t}|${edge.rel||'bid'}`;
+    const countThis = relevant.filter(e => `${idOf(e.source)}→${idOf(e.target)}|${e.rel||'bid'}`===key).length;
+    return d3.format('.1p')(countThis/total);
+  }
+
+  // ---- KPIs
+  function buildClusterKPIs(nodesC, linksIntra, fullGraph){
+    const agentsC   = nodesC.filter(n=>n.type==='agent');
+    const auctionsC = nodesC.filter(n=>n.type!=='agent');
+
+    const agentPnL = agentsC.map(a => +a.meta?.pnl || 0);
+    const pnlSum   = d3.sum(agentPnL);
+    const pnlMed   = median(agentPnL);
+    const pnlGini  = gini(agentPnL);
+
+    const clusterNodeIds = new Set(nodesC.map(n=>n.id));
+    const auctionCIds    = new Set(auctionsC.map(n=>n.id));
+
+    const touching = (fullGraph.links||[]).filter(e => clusterNodeIds.has(idOf(e.source)) || clusterNodeIds.has(idOf(e.target)));
+    const external = touching.filter(e => !(clusterNodeIds.has(idOf(e.source)) && clusterNodeIds.has(idOf(e.target))));
+    const cutRatio = touching.length ? external.length / touching.length : 0;
+
+    const bidsToC = (fullGraph.links||[]).filter(e => e.rel==='bid' && auctionCIds.has(idOf(e.target)));
+    const assignsToC = (fullGraph.links||[]).filter(e => e.rel==='assignment' && (auctionCIds.has(idOf(e.source)) || auctionCIds.has(idOf(e.target))));
+    const uniqBidders = new Set(bidsToC.map(e => idOf(e.source))).size;
+    const comp = bidsToC.length ? (uniqBidders / bidsToC.length) : 0;
+
+    const fillC = auctionsC.length ? assignsToC.length / auctionsC.length : 0;
+
+    // internal density (undirected)
+    const und = new Set();
+    linksIntra.forEach(e => {
+      const s=idOf(e.source), t=idOf(e.target);
+      const a=s<t? `${s}|${t}` : `${t}|${s}`;
+      und.add(a);
+    });
+    const mIn = und.size, nIn = nodesC.length, maxIn = nIn>1 ? (nIn*(nIn-1))/2 : 1;
+    const internalDensity = maxIn ? mIn/maxIn : 0;
+
+    return [
+      {label:'internal density', value:d3.format('.2p')(internalDensity), icon:'fa-diagram-project'},
+      {label:'cut ratio',        value:d3.format('.2p')(cutRatio),        icon:'fa-code-branch'},
+      {label:'cluster fill',     value:d3.format('.2p')(fillC),           icon:'fa-check-to-slot'},
+      {label:'PnL Gini',         value:d3.format('.2f')(pnlGini),         icon:'fa-scale-balanced'},
+      {label:'PnL sum',          value:fmt(pnlSum),                       icon:'fa-coins'},
+      {label:'PnL median',       value:fmt(pnlMed),                       icon:'fa-chart-simple'},
+      {label:'competitiveness',  value:d3.format('.2p')(comp),            icon:'fa-bolt'},
+      {label:'size (nodes)',     value:String(nIn),                       icon:'fa-layer-group'}
+    ];
+  }
+
+  // sidebar helpers
+  function kpi(label, value, icon){
+    return `<div class="kpi" aria-label="${esc(label)}: ${esc(value)}">
+      <span class="label"><i class="fa-solid ${icon}"></i> ${esc(label)}</span>
+      <span class="value">${esc(value)}</span>
+    </div>`;
+  }
+  function fillRankings(nodes){
+    const agents = nodes.filter(n=>n.type==='agent').map(n=>({
+      id:n.id, name:n.label||n.id, pnl:+(n.meta?.pnl||0), bids:+(n.meta?.bids||0), wins:+(n.meta?.wins||0), addr:n.meta?.address||n.id
+    })).sort((a,b)=>b.pnl-a.pnl);
+    topAgentsEl.html(
+      (agents.slice(0,5).map((a,i) =>
+        `<li><b>agent_${String(i+1).padStart(3,'0')}</b> (${esc(shortAddr(a.addr))}) — PnL ${fmt(a.pnl)}, bids ${a.bids}, wins ${a.wins}</li>`
+      ).join('')) || '<li>—</li>'
+    );
+
+    const auctions = nodes.filter(n=>n.type!=='agent').map(n=>({
+      id:n.id, name:n.label||n.id, bids:+(n.meta?.bids||0), reward:+(n.meta?.reward||0), status:n.meta?.status||'-'
+    })).sort((a,b)=>b.bids-a.bids);
+    topAuctionsEl.html(
+      (auctions.slice(0,5).map(a =>
+        `<li><b>${esc(a.name)}</b> (${a.id}) — bids ${a.bids}, reward ${fmt(a.reward)}, status ${esc(a.status)}</li>`
+      ).join('')) || '<li>—</li>'
+    );
+  }
+
+  // highlight
+  function focusNode(id, on){
+    const ribbons = gLinks.selectAll('path.ribbon');
+    const nodes = gNodes.selectAll('g.node');
+    if (!on || !id){ ribbons.attr('opacity', null); nodes.attr('opacity', 1); return; }
+    ribbons.attr('opacity', d => (idOf(d.source)===id || idOf(d.target)===id) ? 1 : 0.15);
+    nodes.attr('opacity', d => (d.id===id ? 1 : 0.35));
+  }
+  function focusEdge(edge, on){
+    const ribbons = gLinks.selectAll('path.ribbon');
+    if (!on || !edge){ ribbons.attr('opacity', null); return; }
+    const k = `${idOf(edge.source)}→${idOf(edge.target)}|${edge.rel||'bid'}`;
+    ribbons.attr('opacity', d => {
+      const kk = `${idOf(d.source)}→${idOf(d.target)}|${d.rel||'bid'}`;
+      return kk===k ? 1 : 0.12;
+    });
+  }
+
+  // Export (sidebar + chord)
+  function exportSVG(){
+    const PAD = 24, SIDEBAR_W = 360;
+    const chordBox = wrap.node().getBoundingClientRect();
+    const H = Math.max(520, Math.floor(chordBox.height));
+    const W = SIDEBAR_W + Math.max(560, Math.floor(chordBox.width)) + PAD*3;
+
+    const ex = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    ex.setAttribute('xmlns','http://www.w3.org/2000/svg');
+    ex.setAttribute('width', W); ex.setAttribute('height', H + PAD*2);
+    ex.setAttribute('viewBox', `0 0 ${W} ${H + PAD*2}`);
+
+    const style = document.createElementNS('http://www.w3.org/2000/svg','style');
+    style.textContent = `
+      text { font-family: ${JSON.stringify(getComputedStyle(document.body).fontFamily)}; font-size:11px; fill:${INK}; }
+      .card { fill:#fff; stroke:${INK}; stroke-width:2; }
+      .krow { font-size:12px; }
+      .kval { font-weight:700; }
+    `;
+    ex.appendChild(style);
+
+    const gSide = document.createElementNS('http://www.w3.org/2000/svg','g');
+    gSide.setAttribute('transform', `translate(${PAD},${PAD})`);
+    ex.appendChild(gSide);
+
+    const sideRect = document.createElementNS('http://www.w3.org/2000/svg','rect');
+    sideRect.setAttribute('class','card');
+    sideRect.setAttribute('x','0'); sideRect.setAttribute('y','0');
+    sideRect.setAttribute('width', SIDEBAR_W);
+    sideRect.setAttribute('height', H);
+    gSide.appendChild(sideRect);
+
+    const head = document.createElementNS('http://www.w3.org/2000/svg','text');
+    head.setAttribute('x', 12); head.setAttribute('y', 22);
+    head.textContent = sideHead.text();
+    gSide.appendChild(head);
+
+    let y = 44;
+    const KPIPAD = 12, ROWH = 22;
+
+    const rows = Array.from(document.querySelectorAll('#p2-kpis .kpi')).map(div => {
+      const lab = div.querySelector('.label')?.textContent?.trim() || '';
+      const val = div.querySelector('.value')?.textContent?.trim() || '';
+      return {lab, val};
+    });
+    const kpiGroup = document.createElementNS('http://www.w3.org/2000/svg','g');
+    kpiGroup.setAttribute('transform', `translate(12,${y})`);
+    gSide.appendChild(kpiGroup);
+
+    const kpiH = rows.length * ROWH + KPIPAD*2;
+    const kpiRect = document.createElementNS('http://www.w3.org/2000/svg','rect');
+    kpiRect.setAttribute('class','card'); kpiRect.setAttribute('x','0'); kpiRect.setAttribute('y','0');
+    kpiRect.setAttribute('width', SIDEBAR_W - 24); kpiRect.setAttribute('height', kpiH);
+    kpiGroup.appendChild(kpiRect);
+
+    rows.forEach((r, i) => {
+      const ty = KPIPAD + (i+1)*ROWH - 6;
+      const tLab = document.createElementNS('http://www.w3.org/2000/svg','text');
+      tLab.setAttribute('class','krow'); tLab.setAttribute('x','10'); tLab.setAttribute('y', String(ty));
+      tLab.textContent = r.lab; kpiGroup.appendChild(tLab);
+
+      const tVal = document.createElementNS('http://www.w3.org/2000/svg','text');
+      tVal.setAttribute('class','krow kval'); tVal.setAttribute('x', String(SIDEBAR_W - 24 - 10));
+      tVal.setAttribute('y', String(ty)); tVal.setAttribute('text-anchor','end');
+      tVal.textContent = r.val; kpiGroup.appendChild(tVal);
+    });
+
+    y += kpiH + 18;
+
+    const ta = document.createElementNS('http://www.w3.org/2000/svg','text');
+    ta.setAttribute('x',12); ta.setAttribute('y', y);
+    ta.textContent = 'Top Agents (PnL)'; gSide.appendChild(ta); y += 12;
+
+    Array.from(document.querySelectorAll('#p2-top-agents li')).forEach((li, idx) => {
+      const t = document.createElementNS('http://www.w3.org/2000/svg','text');
+      t.setAttribute('x', 22); t.setAttribute('y', y + idx*16);
+      t.textContent = `${idx+1}. ${li.textContent}`;
+      gSide.appendChild(t);
+    });
+    y += Math.max(16 * Math.max(1, document.querySelectorAll('#p2-top-agents li').length), 18) + 12;
+
+    const tu = document.createElementNS('http://www.w3.org/2000/svg','text');
+    tu.setAttribute('x',12); tu.setAttribute('y', y);
+    tu.textContent = 'Top Auctions (#bids)'; gSide.appendChild(tu); y += 12;
+
+    Array.from(document.querySelectorAll('#p2-top-auctions li')).forEach((li, idx) => {
+      const t = document.createElementNS('http://www.w3.org/2000/svg','text');
+      t.setAttribute('x', 22); t.setAttribute('y', y + idx*16);
+      t.textContent = `${idx+1}. ${li.textContent}`;
+      gSide.appendChild(t);
+    });
+
+    const gChord = document.createElementNS('http://www.w3.org/2000/svg','g');
+    gChord.setAttribute('transform', `translate(${SIDEBAR_W + PAD*2},${PAD})`);
+    ex.appendChild(gChord);
+
+    const liveRoot = svg.select('g.root').node();
+    if (liveRoot){
+      const clone = liveRoot.cloneNode(true);
+      gChord.appendChild(clone);
+    }
+
+    const str = new XMLSerializer().serializeToString(ex);
+    const blob = new Blob([str], {type: 'image/svg+xml;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `economic-network-details-cluster-${currentCid}.svg`;
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 0);
+  }
+
+  // clustering (0 = whole network virtual group)
+  function computeClusters(nodes, links){
+    if (!nodes?.length) return new Map();
+    const idSet = new Set(nodes.map(n=>n.id));
+    const adj = new Map(nodes.map(n => [n.id, new Set()]));
+    for (const e of (links||[])){
+      const s = idOf(e.source), t = idOf(e.target);
+      if (!idSet.has(s) || !idSet.has(t)) continue;
+      adj.get(s).add(t); adj.get(t).add(s);
+    }
+    const label = new Map(nodes.map((n,i)=>[n.id, i+1]));
+    for (let it=0; it<6; it++){
+      let changed=0;
+      for (const n of nodes){
+        const neigh = Array.from(adj.get(n.id)||[]);
+        if (!neigh.length) continue;
+        const counts = new Map();
+        for (const v of neigh){ const L = label.get(v); counts.set(L,(counts.get(L)||0)+1); }
+        let bestL = label.get(n.id), bestC=-1;
+        counts.forEach((c,L)=>{ if(c>bestC){bestC=c; bestL=L;} });
+        if (bestL !== label.get(n.id)){ label.set(n.id,bestL); changed++; }
+      }
+      if (!changed) break;
+    }
+    const uniq = Array.from(new Set(label.values())).sort((a,b)=>a-b);
+    const remap = new Map(uniq.map((L,i)=>[L, i+1]));
+    const out = new Map();
+    for (const [id,L] of label) out.set(id, remap.get(L));
+    return out;
+  }
+  function groupByCluster(nodes, clusterOf){
+    if (!clusterOf || !clusterOf.size) return [{id:0, nodes}];
+    const groups = new Map([[0, nodes.slice()]]);
+    for (const n of nodes){
+      const cid = clusterOf.get(n.id) ?? 0;
+      if (!groups.has(cid)) groups.set(cid, []);
+      groups.get(cid).push(n);
+    }
+    return Array.from(groups, ([id, arr]) => ({id, nodes:arr}));
+  }
+
+  // utils
+  function polarPoint(theta, radius){ return { x: radius*Math.cos(theta), y: radius*Math.sin(theta) }; }
+  function idOf(x){ return (x && typeof x === 'object') ? (x.id ?? String(x)) : String(x); }
+  function edgeLabel(d){
+    const amount = (d.meta && d.meta.amount!=null) ? d.meta.amount : (d.weight||d.count||'');
+    const at = (d.meta && d.meta.ts) ? new Date(d.meta.ts*1000).toLocaleString() : '';
+    return { amount: amount===''?'-':fmt(amount), at };
+  }
+  function shortAddr(a){ const s=String(a||''); return s.length>14 ? s.slice(0,6)+'…'+s.slice(-4) : s; }
+  function median(arr){ if(!arr.length) return 0; const a=arr.slice().sort((x,y)=>x-y); const m=Math.floor(a.length/2); return a.length%2?a[m]:(a[m-1]+a[m])/2; }
+  function gini(arr){
+    const a = arr.slice().map(x=>+x||0).sort((x,y)=>x-y);
+    const n = a.length; if(n===0) return 0;
+    const sum = d3.sum(a); if(sum===0) return 0;
+    let cum = 0, B = 0; for (let i=0;i<n;i++){ cum += a[i]; B += cum; }
+    return 1 - 2*B/(n*sum) + 1/n;
+  }
+  function fmt(x){ const n=+x||0; return (Math.abs(n)>=1000)? d3.format('.3s')(n): d3.format('.2f')(n); }
+  function esc(s){ return (s+'').replace(/[&<>\"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;','\'':'&#39;'}[m])); }
+  function css(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+
+  // tooltips
+  function moveTip(ev){
+    const r = wrap.node().getBoundingClientRect();
+    tip.style('left', (ev.clientX - r.left + 12) + 'px').style('top', (ev.clientY - r.top + 12) + 'px');
+  }
+  function showTip(ev,obj){
+    const rows = Object.entries(obj||{}).map(([k,v])=> `<div><strong>${esc(k)}</strong>: ${esc(v)}</div>`).join('');
+    tip.style('display','block').html(rows);
+    moveTip(ev);
+  }
+  function showTipHTML(ev, html){
+    tip.style('display','block').html(html);
+    moveTip(ev);
+  }
+  function hideTip(){ tip.style('display','none'); }
+
+  // boot
+  init();
+  resize();
+})();
+</script>

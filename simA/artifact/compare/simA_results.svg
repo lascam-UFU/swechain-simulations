@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="720" viewBox="0 0 1100 720">
+  <style>
+    text {
+      font-family: "DejaVu Sans", "Helvetica", "Arial", sans-serif;
+      font-size: 12px;
+      fill: #222222;
+    }
+    .axis {
+      stroke: #333333;
+      stroke-width: 1;
+    }
+    .grid {
+      stroke: #dddddd;
+      stroke-width: 0.5;
+    }
+    .legend-label {
+      font-size: 11px;
+    }
+    .summary {
+      font-size: 11px;
+    }
+    .title {
+      font-size: 16px;
+      font-weight: bold;
+    }
+    .subtitle {
+      font-size: 12px;
+      fill: #555555;
+    }
+  </style>
+  <rect x="0" y="0" width="1100" height="720" fill="white"/>
+  <text class="title" x="550.0" y="40.0" text-anchor="middle">Simulation A — No specialization vs specialization-enabled</text>
+  <text class="subtitle" x="550.0" y="58.0" text-anchor="middle">Effect of agent specialization on coverage, winner diversity, market participation, and realized outsourcing cost</text>
+  <rect x="80.0" y="90.0" width="450.0" height="225.0" fill="#f9f9fb" stroke="#e0e0e0" stroke-width="1"/>
+  <text class="subtitle" x="305.0" y="112.0" text-anchor="middle">Auction coverage: completed auctions</text>
+  <line class="axis" x1="135.00" y1="130.00" x2="135.00" y2="279.00"/>
+  <line class="axis" x1="135.00" y1="279.00" x2="506.00" y2="279.00"/>
+  <line class="grid" x1="135.00" y1="279.00" x2="506.00" y2="279.00"/>
+  <text x="129.00" y="283.00" text-anchor="end">0%</text>
+  <line class="grid" x1="135.00" y1="204.50" x2="506.00" y2="204.50"/>
+  <text x="129.00" y="208.50" text-anchor="end">7%</text>
+  <line class="grid" x1="135.00" y1="130.00" x2="506.00" y2="130.00"/>
+  <text x="129.00" y="134.00" text-anchor="end">14%</text>
+  <rect x="205.49" y="149.19" width="81.62" height="129.81" fill="#1f77b4" fill-opacity="0.9"/>
+  <rect x="353.89" y="143.55" width="81.62" height="135.45" fill="#ff7f0e" fill-opacity="0.9"/>
+  <text x="246.30" y="295.00" text-anchor="middle">No specialization</text>
+  <text x="394.70" y="295.00" text-anchor="middle">Specialization-enabled</text>
+  <text x="246.30" y="143.19" text-anchor="middle">12.5%</text>
+  <text x="394.70" y="137.55" text-anchor="middle">13.0%</text>
+  <rect x="570.0" y="90.0" width="450.0" height="225.0" fill="#f9f9fb" stroke="#e0e0e0" stroke-width="1"/>
+  <text class="subtitle" x="795.0" y="112.0" text-anchor="middle">Winner diversity: share of bidders with wins</text>
+  <line class="axis" x1="625.00" y1="130.00" x2="625.00" y2="279.00"/>
+  <line class="axis" x1="625.00" y1="279.00" x2="996.00" y2="279.00"/>
+  <line class="grid" x1="625.00" y1="279.00" x2="996.00" y2="279.00"/>
+  <text x="619.00" y="283.00" text-anchor="end">0%</text>
+  <line class="grid" x1="625.00" y1="204.50" x2="996.00" y2="204.50"/>
+  <text x="619.00" y="208.50" text-anchor="end">55%</text>
+  <line class="grid" x1="625.00" y1="130.00" x2="996.00" y2="130.00"/>
+  <text x="619.00" y="134.00" text-anchor="end">110%</text>
+  <rect x="695.49" y="211.27" width="81.62" height="67.73" fill="#1f77b4" fill-opacity="0.9"/>
+  <rect x="843.89" y="143.55" width="81.62" height="135.45" fill="#ff7f0e" fill-opacity="0.9"/>
+  <text x="736.30" y="295.00" text-anchor="middle">No specialization</text>
+  <text x="884.70" y="295.00" text-anchor="middle">Specialization-enabled</text>
+  <text x="736.30" y="205.27" text-anchor="middle">50.0%</text>
+  <text x="884.70" y="137.55" text-anchor="middle">100.0%</text>
+  <rect x="80.0" y="355.0" width="450.0" height="225.0" fill="#f9f9fb" stroke="#e0e0e0" stroke-width="1"/>
+  <text class="subtitle" x="305.0" y="377.0" text-anchor="middle">Market participation: mean distinct bidders per auction</text>
+  <line class="axis" x1="135.00" y1="395.00" x2="135.00" y2="544.00"/>
+  <line class="axis" x1="135.00" y1="544.00" x2="506.00" y2="544.00"/>
+  <line class="grid" x1="135.00" y1="544.00" x2="506.00" y2="544.00"/>
+  <text x="129.00" y="548.00" text-anchor="end">0.0</text>
+  <line class="grid" x1="135.00" y1="469.50" x2="506.00" y2="469.50"/>
+  <text x="129.00" y="473.50" text-anchor="end">0.2</text>
+  <line class="grid" x1="135.00" y1="395.00" x2="506.00" y2="395.00"/>
+  <text x="129.00" y="399.00" text-anchor="end">0.3</text>
+  <rect x="205.49" y="408.55" width="81.62" height="135.45" fill="#1f77b4" fill-opacity="0.9"/>
+  <rect x="353.89" y="468.62" width="81.62" height="75.38" fill="#ff7f0e" fill-opacity="0.9"/>
+  <text x="246.30" y="560.00" text-anchor="middle">No specialization</text>
+  <text x="394.70" y="560.00" text-anchor="middle">Specialization-enabled</text>
+  <text x="246.30" y="402.55" text-anchor="middle">0.31</text>
+  <text x="394.70" y="462.62" text-anchor="middle">0.17</text>
+  <rect x="570.0" y="355.0" width="450.0" height="225.0" fill="#f9f9fb" stroke="#e0e0e0" stroke-width="1"/>
+  <text class="subtitle" x="795.0" y="377.0" text-anchor="middle">Realized cost: mean cost per completed task (token per task)</text>
+  <line class="axis" x1="625.00" y1="395.00" x2="625.00" y2="544.00"/>
+  <line class="axis" x1="625.00" y1="544.00" x2="996.00" y2="544.00"/>
+  <line class="grid" x1="625.00" y1="544.00" x2="996.00" y2="544.00"/>
+  <text x="619.00" y="548.00" text-anchor="end">0.0</text>
+  <line class="grid" x1="625.00" y1="469.50" x2="996.00" y2="469.50"/>
+  <text x="619.00" y="473.50" text-anchor="end">5.5</text>
+  <line class="grid" x1="625.00" y1="395.00" x2="996.00" y2="395.00"/>
+  <text x="619.00" y="399.00" text-anchor="end">11.0</text>
+  <rect x="695.49" y="408.55" width="81.62" height="135.45" fill="#1f77b4" fill-opacity="0.9"/>
+  <rect x="843.89" y="408.55" width="81.62" height="135.45" fill="#ff7f0e" fill-opacity="0.9"/>
+  <text x="736.30" y="560.00" text-anchor="middle">No specialization</text>
+  <text x="884.70" y="560.00" text-anchor="middle">Specialization-enabled</text>
+  <text x="736.30" y="402.55" text-anchor="middle">10.00</text>
+  <text x="884.70" y="402.55" text-anchor="middle">10.00</text>
+  <rect x="80.0" y="590.0" width="940.0" height="214.0" rx="7" ry="7" fill="#f5f5f7" stroke="#cccccc" stroke-width="1"/>
+  <text class="summary" x="100.0" y="616.0" text-anchor="start" font-weight="bold">Trial Summary and Interpretation</text>
+  <rect x="104.00" y="624.00" width="14" height="10" fill="#1f77b4" stroke="#111111" stroke-width="0.5"/>
+  <text class="summary" x="126.00" y="632.00" text-anchor="start">No specialization (baseline condition)</text>
+  <rect x="384.00" y="624.00" width="14" height="10" fill="#ff7f0e" stroke="#111111" stroke-width="0.5"/>
+  <text class="summary" x="406.00" y="632.00" text-anchor="start">Specialization-enabled (intervention condition)</text>
+  <text class="summary" x="104.0" y="652.0" text-anchor="start">No specialization (baseline trial): 16 auctions, 2 completed, 2 bidders with wins.</text>
+  <text class="summary" x="104.0" y="668.0" text-anchor="start">Specialization-enabled (intervention trial): 23 auctions, 3 completed, 3 bidders with wins.</text>
+  <text class="summary" x="104.0" y="684.0" text-anchor="start">Coverage (completion rate): 12.5% → 13.0%.</text>
+  <text class="summary" x="104.0" y="700.0" text-anchor="start">Winner diversity (share of bidders with wins): 50.0% → 100.0%.</text>
+  <text class="summary" x="104.0" y="716.0" text-anchor="start">Market participation (mean distinct bidders per auction): 0.31 → 0.17.</text>
+  <text class="summary" x="104.0" y="732.0" text-anchor="start">Revenue concentration (Gini of revenue): 0.000 → 0.000.</text>
+  <text class="summary" x="104.0" y="748.0" text-anchor="start">In this trial, all winning agents earn essentially the same revenue; specialization does not change revenue concentration.</text>
+  <text class="summary" x="104.0" y="764.0" text-anchor="start">Realized cost (mean cost per completed task): 10.00 → 10.00 tokens.</text>
+  <text class="summary" x="104.0" y="780.0" text-anchor="start">In this trial, the trade-off between coverage, winner diversity, revenue concentration, and cost under specialization is mixed rather than clearly one-sided.</text>
+</svg>

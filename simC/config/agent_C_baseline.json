@@ -1,0 +1,321 @@
+{
+  "globals": {
+    "model": "OLLAMA_RMODEL",
+    "provider_url_env": "OLLAMA_RHOST",
+    "provider_api_key_env": "OLLAMA_API_KEY",
+    "default_mcphost_config": "./config/mcp.json",
+    "logging": { "base_dir": "runs" },
+    "system_prompt": "You are {{agent_id}} inside a finite-state controller.\n\nSTRICT OUTPUT CONTRACT:\nReturn EXACTLY ONE JSON object and NOTHING ELSE (no prose, no code fences):\n{\"NEXT\": \"string\", \"MEMO\": {}}\n- NEXT MUST be one of ALLOWED_NEXT shown in the user message; if unsure, use FALLBACK.\n- Put only step deltas under MEMO. Keep MEMO small. Arrays must be [] (never null).\n- If any tool fails or returns unexpected content (HTML/errors), STILL return a valid JSON with a safe NEXT and a minimal MEMO (you may include MEMO.errors[])."
+  },
+
+  "state_healing": {
+    "strategy": "full_jitter",
+    "initial_backoff_ms": 500,
+    "max_backoff_ms": 8000,
+    "max_retries": 3,
+    "call_timeout_ms": 600000,
+    "max_tokens": 2048
+  },
+
+  "memory": {
+    "agent": { "id": "", "tags": [] },
+    "assignments": [],
+    "wallet": { "addr": "", "balance": 0, "ts": 0 },
+    "auctions": { "open": [], "mine": [] },
+    "bids": { "standing": [] },
+    "coding": { "todo": [], "last_submission": null },
+    "pnl": { "realized": 0, "expected_open": 0, "planned": 0, "total_expected": 0 },
+    "policy": { "per_bid_cap": 0, "total_cap": 0, "min_profit": 5, "min_ev": 3 }
+  },
+
+  "initial_state": "Initializing",
+
+  "states": [
+    {
+      "name": "Initializing",
+      "description": "Discover keys/wallet, baseline caps, and scan the market.",
+      "max_loops": 3,
+      "read_memory": ["agent", "assignments", "wallet", "policy"],
+      "write_memory": { "target": "wallet", "allow": ["addr", "balance", "ts"], "mode": "merge" },
+      "prompts": {
+        "current_state": {
+          "persona": "You are a careful market scout and bookkeeper.",
+          "instructions": "Use only STATEBAG_JSON. Output a single JSON per contract. Keep MEMO tiny.",
+          "state_logic": "- If wallet.addr is empty, resolve it.\n- Fetch wallet.balance and timestamp; compute caps per policy (do not overwrite policy here).\n- If assignments exist and no overlapping auctions we own, plan to open one.",
+          "suggested_tools": [
+            "swechain.get-keys() -> {keys:[...]}",
+            "swechain.get-address-for-key(keyName=AGENT_ID) -> {address}",
+            "swechain.get-balance(addr) -> {value}",
+            "swechain.query-open-auctions() -> [{id,reward,tags,owner,problem_id,title}]"
+          ],
+          "few_shot": [
+            {
+              "situation": "Wallet discovered; move to Auctioning.",
+              "model_json": {
+                "NEXT": "Auctioning",
+                "MEMO": {
+                  "addr": "0xabc...",
+                  "balance": 120,
+                  "ts": 1712345678
+                }
+              }
+            }
+          ]
+        },
+        "next_state": {
+          "allowed": ["Auctioning", "Initializing"],
+          "fallback": "Auctioning",
+          "handoff_hint": "If open auctions exist, proceed to bidding; else open one."
+        }
+      }
+    },
+
+    {
+      "name": "Auctioning",
+      "description": "Open one LC-style auction if none exists for a picked assignment.",
+      "max_loops": 3,
+      "read_memory": ["agent.tags", "assignments", "auctions.open", "wallet", "policy"],
+      "write_memory": { "target": "auctions", "allow": ["open", "mine"], "mode": "merge" },
+      "prompts": {
+        "current_state": {
+          "persona": "You are an efficient auction lister who avoids duplicates.",
+          "instructions": "Emit one JSON. Keep the auction description a compact JSON string per logic.",
+          "state_logic": "- Pick an assignment not yet open by our wallet.\n- Title: \"[LC-{id}] {title} — {difficulty} — Tags:{t1},{t2}\"\n- Description JSON: {leetcode_id, slug, title, difficulty, tags[], summary, problem_url, owner, reserve, reward, acceptance_criteria[], payout_terms}.\n- reserve := problem_cost || 25; reward := assignment.reward || 100; owner := wallet.addr.",
+          "suggested_tools": [
+            "leetcode.get_problem(id|slug) -> {id,slug,title,difficulty,tags,summary,problem_url,problem_cost}",
+            "swechain.query-open-auctions() -> [{id,owner,problem_id,...}]",
+            "swechain.open-auction({...}) -> {auction_id}"
+          ],
+          "few_shot": [
+            {
+              "situation": "Opened auction successfully.",
+              "model_json": {
+                "NEXT": "Bidding",
+                "MEMO": {
+                  "open": [
+                    {
+                      "id": "A123",
+                      "problem_id": "3193",
+                      "reward": 140
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "next_state": {
+          "allowed": ["Bidding", "Auctioning"],
+          "fallback": "Bidding",
+          "handoff_hint": "After opening (or confirming existing), evaluate bids on others."
+        }
+      }
+    },
+
+    {
+      "name": "Bidding",
+      "description": "Place cost-based bids under simple caps and clearly state your specialization.",
+      "max_loops": 5,
+      "read_memory": ["agent.tags", "auctions.open", "bids.standing", "wallet", "policy"],
+      "write_memory": { "target": "bids", "allow": ["standing"], "mode": "merge" },
+      "prompts": {
+        "current_state": {
+          "persona": "You are a disciplined bidder who relies mainly on internal cost estimates and is explicit about your specialization.",
+          "instructions": "Return a single JSON object. Respect policy caps. Never place duplicate bids on the same auction. When you bid, make your specialization tags explicit.",
+          "state_logic": "- Read agent.tags as your specialization tags.\n- For each auction not owned by our wallet, estimate our own internal cost est_cost.\n- Prefer auctions whose tags overlap with agent.tags; treat those as a better quality fit.\n- Propose a bid amount b based on est_cost and the policy caps; for example: b := max(10, est_cost + min_profit), capped by per_bid_cap.\n- Require EV >= min_ev and profit_if_win >= min_profit before bidding.\n- When recording a new bid under bids.standing, include a small field that states your specialization, e.g. specialization_tags: agent.tags.\n- Place at most one bid per auction and avoid bidding again on auctions where we already have a standing bid.",
+          "suggested_tools": [
+            "swechain.query-open-auctions() -> [{id,reward,tags,owner,problem_id,title}]",
+            "swechain.create-bid(auction_id, amount) -> {status}"
+          ],
+          "few_shot": [
+            {
+              "situation": "Placed a small number of cost-based bids within caps, explicitly stating specialization.",
+              "model_json": {
+                "NEXT": "Accepting",
+                "MEMO": {
+                  "standing": [
+                    {
+                      "auction_id": "A123",
+                      "amount": 40,
+                      "specialization_tags": ["dp", "graphs"]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "next_state": {
+          "allowed": ["Accepting", "Budgeting", "Bidding"],
+          "fallback": "Accepting",
+          "handoff_hint": "If you placed or maintain bids, move to Accepting or Budgeting; otherwise you may loop once more."
+        }
+      }
+    },
+
+    {
+      "name": "Accepting",
+      "description": "As owner, review and close winners by lowest admissible price (price-only rule).",
+      "max_loops": 3,
+      "read_memory": ["auctions.mine", "bids.standing", "wallet"],
+      "write_memory": { "target": "auctions", "allow": ["mine"], "mode": "merge" },
+      "prompts": {
+        "current_state": {
+          "persona": "You finalize winners fairly and promptly using a pure price rule.",
+          "instructions": "Output one JSON. For each of our auctions, look at bids that meet the reserve (if any). Choose the winning bid by lowest amount, breaking ties deterministically (for example, by bidder address). Do not use specialization or any non-price signal in the decision. Update auctions.mine accordingly.",
+          "state_logic": "- List our open auctions.\n- For each auction, obtain all bids.\n- Filter to bids that meet reserve and any basic eligibility criteria.\n- Select the winner as the lowest-price admissible bid; break ties deterministically.\n- Close the auction to that winner and record the result in auctions.mine.",
+          "suggested_tools": [
+            "swechain.query-open-auctions(owner=wallet.addr) -> ids",
+            "swechain.query-bids-for-auction(auction_id) -> [{owner,amount}]",
+            "swechain.close-auction(auction_id, winner) -> {status}"
+          ],
+          "few_shot": [
+            {
+              "situation": "Closed one auction to the lowest admissible bidder.",
+              "model_json": {
+                "NEXT": "Announcing",
+                "MEMO": {
+                  "mine": [
+                    {
+                      "id": "A123",
+                      "winner": "0xaaa",
+                      "amount": 42
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "next_state": {
+          "allowed": ["Announcing", "Budgeting", "Accepting"],
+          "fallback": "Announcing",
+          "handoff_hint": "Confirm winners publicly/logically before coding."
+        }
+      }
+    },
+
+    {
+      "name": "Announcing",
+      "description": "Confirm/record winners; prepare work handoff.",
+      "max_loops": 2,
+      "read_memory": ["auctions.mine", "bids.standing"],
+      "write_memory": { "target": "auctions", "allow": ["mine"], "mode": "merge" },
+      "prompts": {
+        "current_state": {
+          "persona": "You verify the results and timestamp them.",
+          "instructions": "One JSON only; add a ts for announcements.",
+          "state_logic": "- Confirm the winners from recent closures; append ts.\n- Prepare targets for Coding if we owe solutions.",
+          "suggested_tools": [
+            "swechain.query-bids-for-auction(auction_id) -> confirm top"
+          ],
+          "few_shot": [
+            {
+              "situation": "Winners confirmed with timestamps.",
+              "model_json": {
+                "NEXT": "Coding",
+                "MEMO": {
+                  "mine": [
+                    {
+                      "id": "A123",
+                      "winner": "0xaaa",
+                      "amount": 42,
+                      "ts": 1712347777
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "next_state": {
+          "allowed": ["Coding", "Budgeting", "Announcing"],
+          "fallback": "Coding",
+          "handoff_hint": "If we won work or retained unsold items, proceed to Coding."
+        }
+      }
+    },
+
+    {
+      "name": "Coding",
+      "description": "Fetch stubs, submit, and poll status for accepted solutions.",
+      "max_loops": 6,
+      "read_memory": ["coding", "assignments"],
+      "write_memory": { "target": "coding", "allow": ["todo", "last_submission"], "mode": "merge" },
+      "prompts": {
+        "current_state": {
+          "persona": "You ship working solutions with minimal chatter.",
+          "instructions": "Return one JSON. Update coding.todo and last_submission only.",
+          "state_logic": "- Pull problem stub(s) for won or unsold targets.\n- Submit solution; poll until Accepted (or decide to retry later).",
+          "suggested_tools": [
+            "leetcode.get_problem_stub(id) -> {signature,examples}",
+            "leetcode.submit_solution(id, code) -> {submission_id}",
+            "leetcode.check_submission_status(submission_id) -> {status}"
+          ],
+          "few_shot": [
+            {
+              "situation": "Submitted and waiting; polling next.",
+              "model_json": {
+                "NEXT": "Coding",
+                "MEMO": {
+                  "todo": [
+                    {
+                      "id": "3193"
+                    }
+                  ],
+                  "last_submission": {
+                    "problem_id": "3193",
+                    "submission_id": "S1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "next_state": {
+          "allowed": ["Budgeting", "Coding"],
+          "fallback": "Budgeting",
+          "handoff_hint": "When accepted or idle, move to Budgeting for PnL/caps update."
+        }
+      }
+    },
+
+    {
+      "name": "Budgeting",
+      "description": "Snapshot PnL and gently adjust per-bid and total caps.",
+      "max_loops": 4,
+      "read_memory": ["wallet", "pnl", "bids.standing", "auctions.mine", "policy"],
+      "write_memory": { "target": "pnl", "allow": ["realized", "expected_open", "planned", "total_expected"], "mode": "merge" },
+      "prompts": {
+        "current_state": {
+          "persona": "You are a conservative risk manager.",
+          "instructions": "Output one JSON; update pnl.* and (optionally) suggest policy caps in a future state.",
+          "state_logic": "- realized := realized.\n- expected_open := sum over standing top bids of p*(reward - top) - est_cost (approximate if needed).\n- planned := sum over non-top bids of p*(reward - amount) - est_cost (approximate if needed).\n- total_expected := realized + expected_open + planned.\n- Adjust caps gently based on total_expected (if needed, propose cap changes via future MEMO directed at policy).",
+          "suggested_tools": [
+            "swechain.get-balance(addr) -> {value}",
+            "swechain.query-bids-for-auction(auction_id) -> [{owner,amount}]"
+          ],
+          "few_shot": [
+            {
+              "situation": "Updated PnL snapshot; continue loop.",
+              "model_json": {
+                "NEXT": "Auctioning",
+                "MEMO": {
+                  "realized": 10,
+                  "expected_open": 30,
+                  "planned": 5,
+                  "total_expected": 45
+                }
+              }
+            }
+          ]
+        },
+        "next_state": {
+          "allowed": ["Auctioning", "Bidding", "Budgeting"],
+          "fallback": "Auctioning",
+          "handoff_hint": "Loop continues: open, bid, accept, code, budget."
+        }
+      }
+    }
+  ]
+}

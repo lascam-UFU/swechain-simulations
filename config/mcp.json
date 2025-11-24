@@ -1,0 +1,16 @@
+{
+    "mcpServers": {
+        "swechain": {
+            "command": "/home/maf/.swechain-mcp-server/bin/swechain-mcp-server",
+            "type": "stdio",
+            "args": [],
+            "env": []
+        },
+        "leetcode": {
+            "command": "/home/maf/lc-mcp-server/bin/lc-mcp-server",
+            "type": "stdio",
+            "args": [],
+            "env": []
+        }
+    }
+}

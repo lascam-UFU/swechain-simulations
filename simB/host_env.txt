@@ -1,0 +1,103 @@
+# SWEChain-SDK — Host & Tooling Fingerprint
+UTC time: 2025-11-13T03:45:45Z
+
+
+## Machine & OS
+ Static hostname: bee
+       Icon name: computer-desktop
+         Chassis: desktop 🖥️
+      Machine ID: 62abe37dc7cb4a8fb64d4f61cef988f8
+         Boot ID: d615aef25ff84aeab79d424eb0365048
+Operating System: Debian GNU/Linux 12 (bookworm)
+          Kernel: Linux 6.1.0-40-amd64
+    Architecture: x86-64
+ Hardware Vendor: AZW
+  Hardware Model: SER
+Firmware Version: 5800H605
+uname: Linux 6.1.0-40-amd64 x86_64 GNU/Linux
+os-release: Debian GNU/Linux 12 (bookworm)
+timezone: US/Eastern (EST, -0500)
+locale: LANG=en_US.UTF-8, LC_ALL=
+
+## CPU & Memory
+Architecture: x86_64
+CPU op-mode(s): 32-bit, 64-bit
+CPU(s): 16
+On-line CPU(s) list: 0-15
+Model name: AMD Ryzen 7 5800H with Radeon Graphics
+CPU family: 25
+Thread(s) per core: 2
+Core(s) per socket: 8
+Socket(s): 1
+CPU(s) scaling MHz: 85%
+CPU max MHz: 4463.8940
+CPU min MHz: 1200.0000
+NUMA node0 CPU(s): 0-15
+Vulnerability Tsa: Vulnerable
+RAM (total): 27Gi
+
+## Storage Devices
+NAME  ROTA TYPE SIZE  MODEL
+NAME    ROTA TYPE   SIZE MODEL
+nvme0n1    0 disk 476.9G GV-512-2280
+
+## Kernel & Limits
+kernel: 6.1.0-40-amd64
+ulimit -n (open files): 1024
+ulimit -u (user processes): 111589
+
+## Toolchain Versions
+go: go version go1.24.7 linux/amd64
+GOPATH: /home/maf/go
+GOMODCACHE: /home/maf/go/pkg/mod
+git: git version 2.39.5
+jq: jq-1.6
+graphviz(dot): dot - graphviz version 2.43.0 (0)
+python: Python 3.11.2
+bash: 5.2.15(1)-release
+shell: /usr/bin/zsh
+
+## Containers / GPU (if any)
+docker: Docker version 28.5.2, build ecc6942
+podman: podman version 4.3.1
+nvidia-smi: not found
+
+## Model Host — Ollama
+ollama: ollama version is 0.12.9
+OLLAMA_MODELS: ~/.ollama/models
+ollama list:
+  NAME                        ID              SIZE      MODIFIED     
+  qwen3-coder:480b-cloud      e30e45586389    -         5 weeks ago     
+  gpt-oss:120b-cloud          569662207105    -         5 weeks ago     
+  kimi-k2:1t-cloud            20dc43ca06d7    -         6 weeks ago     
+  deepseek-v3.1:671b-cloud    d3749919e45f    -         6 weeks ago     
+  gpt-oss:20b-cloud           875e8e3a629a    -         7 weeks ago     
+  nomic-embed-text:latest     0a109f422b47    274 MB    2 months ago    
+  nomic-embed-text:v1.5       0a109f422b47    274 MB    2 months ago    
+  llama3.2:1b                 baf6a787fdff    1.3 GB    3 months ago    
+  qwen3:1.7b                  8f68893c685c    1.4 GB    3 months ago    
+  qwen3:0.6b                  7df6b6e09427    522 MB    3 months ago    
+  llama3.1:8b                 46e0c10c039e    4.9 GB    3 months ago    
+  smollm2:1.7b                cef4a1e09247    1.8 GB    3 months ago    
+gpt-oss:120b-cloud (show):
+    Model
+      Remote model        gpt-oss:120b              
+      Remote URL          https://ollama.com:443    
+      architecture        gptoss                    
+      parameters          116.8B                    
+      context length      131072                    
+      embedding length    2880                      
+      quantization        MXFP4                     
+  
+    Capabilities
+      completion    
+      tools         
+      thinking      
+  
+invocation we use: ollama run gpt-oss:120b-cloud
+
+## Repo/Binaries (if built)
+sdge                   6cbc61efd46706c3a12430104aa2a716ea8acc827800913a17e4ffafd4014ffe
+trial                  64c442129ac01d6497b3756162c903aa796c232158cf94bd78a01691fcf88a4d
+swechain_agent         90bdf4413b611e463cde5e7d3b27d916d7aa0a3f66572dbbb79070ca3507f8fd
+data_stats             298e3250390d5f03c318c45b716879501651e670d582dfee6cbab21678db6a3b

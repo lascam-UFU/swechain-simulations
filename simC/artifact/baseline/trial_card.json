@@ -1,0 +1,2904 @@
+{
+  "auctions_total": 56,
+  "bids_total": 129,
+  "auctions_with_any_bids": 39,
+  "completed_auctions": 39,
+  "completion_rate": 0.6964285714285714,
+  "auctions_with_bids_rate": 0.6964285714285714,
+  "total_outsourcing_cost": 860,
+  "mean_cost_per_completed_task": 22.05128205128205,
+  "winning_price_min": 10,
+  "winning_price_max": 30,
+  "winning_price_median": 25,
+  "winning_price_std": 9.178985804958337,
+  "winning_price_cv": 0.4162563330155525,
+  "winning_prices": [
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30
+  ],
+  "mean_bids_per_auction": 2.3035714285714284,
+  "mean_bids_per_completed_auction": 3.1538461538461537,
+  "auctions_single_bid": 8,
+  "auctions_multi_bid": 31,
+  "share_single_bid": 0.20512820512820512,
+  "share_multi_bid": 0.7948717948717948,
+  "mean_best_second_gap": 13.947368421052632,
+  "mean_best_second_ratio": 2.315789473684211,
+  "bids_per_auction": [
+    0,
+    5,
+    5,
+    2,
+    4,
+    6,
+    1,
+    4,
+    5,
+    1,
+    5,
+    5,
+    3,
+    2,
+    3,
+    3,
+    3,
+    3,
+    2,
+    3,
+    3,
+    3,
+    9,
+    4,
+    3,
+    3,
+    2,
+    2,
+    4,
+    1,
+    1,
+    4,
+    4,
+    2,
+    1,
+    4,
+    1,
+    5,
+    1,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "distinct_bidders": 20,
+  "distinct_winning_bidders": 19,
+  "unique_bidder_auction_pairs": 129,
+  "mean_distinct_bidders_per_auction": 2.1964285714285716,
+  "mean_auctions_bid_per_bidder": 6.45,
+  "mean_auctions_won_per_winning_bidder": 3.736842105263158,
+  "share_of_bidders_with_wins": 0.95,
+  "revenue_gini": 0.3427244582043345,
+  "revenue_hhi": 0.07358131487889275,
+  "top1_revenue_share": 0.13823529411764707,
+  "top3_revenue_share": 0.3382352941176471,
+  "top5_revenue_share": 0.4970588235294118,
+  "auction_micro": [
+    {
+      "auction_id": "",
+      "has_bids": false,
+      "has_winner": true,
+      "completed_auction": false,
+      "num_bids": 0,
+      "num_distinct_bidders": 0,
+      "winner_address": "cosmos19jp6wzh8f9z744dmna94e6r07u8ytusq9xv0ue",
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "1",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 10,
+      "second_best_price": 30,
+      "best_second_gap": 20,
+      "best_second_ratio": 3,
+      "num_bids": 5,
+      "num_distinct_bidders": 5,
+      "winner_address": "cosmos1887ywd03weq60p9gjf8z38e8h6whfqgmwv0w47",
+      "has_second_distinct_bid": true
+    },
+    {
+      "auction_id": "2",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 10,
+      "second_best_price": 30,
+      "best_second_gap": 20,
+      "best_second_ratio": 3,
+      "num_bids": 5,
+      "num_distinct_bidders": 5,
+      "winner_address": "cosmos15j2ch4a9wxfq9tnv54hepsu4vas84egkarukfw",
+      "has_second_distinct_bid": true
+    },
+    {
+      "auction_id": "3",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 30,
+      "num_bids": 2,
+      "num_distinct_bidders": 2,
+      "winner_address": "cosmos19mvz8wxpg0upgz6034z7ggj7ckxgsn670xh9pp",
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "4",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 30,
+      "num_bids": 4,
+      "num_distinct_bidders": 4,
+      "winner_address": "cosmos124rhwedcwx4msu4nguyjflxv3kyknqt23tk2q5",
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "5",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 10,
+      "second_best_price": 25,
+      "best_second_gap": 15,
+      "best_second_ratio": 2.5,
+      "num_bids": 6,
+      "num_distinct_bidders": 6,
+      "winner_address": "cosmos12g8gfzddnzgfc33n4rmgw99k2qg4q8z5xarj2q",
+      "has_second_distinct_bid": true
+    },
+    {
+      "auction_id": "6",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 30,
+      "num_bids": 1,
+      "num_distinct_bidders": 1,
+      "winner_address": "cosmos16v2kqgdqds3dg50prph5r5ay0ky8wdgzmx53yf",
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "7",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 10,
+      "second_best_price": 15,
+      "best_second_gap": 5,
+      "best_second_ratio": 1.5,
+      "num_bids": 4,
+      "num_distinct_bidders": 4,
+      "winner_address": "cosmos120zue59edx25aahe9t89y9gvn9azpvxhhtppuh",
+      "has_second_distinct_bid": true
+    },
+    {
+      "auction_id": "8",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 10,
+      "second_best_price": 25,
+      "best_second_gap": 15,
+      "best_second_ratio": 2.5,
+      "num_bids": 5,
+      "num_distinct_bidders": 5,
+      "winner_address": "cosmos15j2ch4a9wxfq9tnv54hepsu4vas84egkarukfw",
+      "has_second_distinct_bid": true
+    },
+    {
+      "auction_id": "9",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 30,
+      "num_bids": 1,
+      "num_distinct_bidders": 1,
+      "winner_address": "cosmos19tfzxqcd2x9me3q60nhwh8w9kkn0lgex24mrza",
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "10",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 10,
+      "second_best_price": 30,
+      "best_second_gap": 20,
+      "best_second_ratio": 3,
+      "num_bids": 5,
+      "num_distinct_bidders": 5,
+      "winner_address": "cosmos16v2kqgdqds3dg50prph5r5ay0ky8wdgzmx53yf",
+      "has_second_distinct_bid": true
+    },
+    {
+      "auction_id": "11",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 10,
+      "second_best_price": 15,
+      "best_second_gap": 5,
+      "best_second_ratio": 1.5,
+      "num_bids": 5,
+      "num_distinct_bidders": 5,
+      "winner_address": "cosmos15j2ch4a9wxfq9tnv54hepsu4vas84egkarukfw",
+      "has_second_distinct_bid": true
+    },
+    {
+      "auction_id": "12",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 25,
+      "second_best_price": 30,
+      "best_second_gap": 5,
+      "best_second_ratio": 1.2,
+      "num_bids": 3,
+      "num_distinct_bidders": 3,
+      "winner_address": "cosmos19mvz8wxpg0upgz6034z7ggj7ckxgsn670xh9pp",
+      "has_second_distinct_bid": true
+    },
+    {
+      "auction_id": "13",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 30,
+      "num_bids": 2,
+      "num_distinct_bidders": 2,
+      "winner_address": "cosmos19mvz8wxpg0upgz6034z7ggj7ckxgsn670xh9pp",
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "14",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 10,
+      "second_best_price": 30,
+      "best_second_gap": 20,
+      "best_second_ratio": 3,
+      "num_bids": 3,
+      "num_distinct_bidders": 3,
+      "winner_address": "cosmos19mvz8wxpg0upgz6034z7ggj7ckxgsn670xh9pp",
+      "has_second_distinct_bid": true
+    },
+    {
+      "auction_id": "15",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 30,
+      "num_bids": 3,
+      "num_distinct_bidders": 3,
+      "winner_address": "cosmos19mvz8wxpg0upgz6034z7ggj7ckxgsn670xh9pp",
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "16",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 30,
+      "num_bids": 3,
+      "num_distinct_bidders": 3,
+      "winner_address": "cosmos18hstjk47je2a0k5f40tf9x86hn3ufjac3gx2t0",
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "17",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 10,
+      "second_best_price": 30,
+      "best_second_gap": 20,
+      "best_second_ratio": 3,
+      "num_bids": 3,
+      "num_distinct_bidders": 3,
+      "winner_address": "cosmos19tfzxqcd2x9me3q60nhwh8w9kkn0lgex24mrza",
+      "has_second_distinct_bid": true
+    },
+    {
+      "auction_id": "18",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 30,
+      "num_bids": 2,
+      "num_distinct_bidders": 2,
+      "winner_address": "cosmos1gaq6rpt34ju6tfx4tsdts3ywcreyfurje8rzh9",
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "19",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 30,
+      "num_bids": 3,
+      "num_distinct_bidders": 3,
+      "winner_address": "cosmos120zue59edx25aahe9t89y9gvn9azpvxhhtppuh",
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "20",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 10,
+      "second_best_price": 30,
+      "best_second_gap": 20,
+      "best_second_ratio": 3,
+      "num_bids": 3,
+      "num_distinct_bidders": 3,
+      "winner_address": "cosmos12xaahwgsurndg3hxcmvn4clkevy9lj56ynlcsw",
+      "has_second_distinct_bid": true
+    },
+    {
+      "auction_id": "21",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 10,
+      "second_best_price": 30,
+      "best_second_gap": 20,
+      "best_second_ratio": 3,
+      "num_bids": 3,
+      "num_distinct_bidders": 3,
+      "winner_address": "cosmos10z65rgcvmglf3jn8aglln9hqapgezdyw6jl9g2",
+      "has_second_distinct_bid": true
+    },
+    {
+      "auction_id": "22",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 25,
+      "second_best_price": 30,
+      "best_second_gap": 5,
+      "best_second_ratio": 1.2,
+      "num_bids": 9,
+      "num_distinct_bidders": 9,
+      "has_second_distinct_bid": true
+    },
+    {
+      "auction_id": "23",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 30,
+      "num_bids": 4,
+      "num_distinct_bidders": 4,
+      "winner_address": "cosmos1du4djn7u2nndw5txjs3daw7knuxp6rmgz9v8fe",
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "24",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 10,
+      "second_best_price": 30,
+      "best_second_gap": 20,
+      "best_second_ratio": 3,
+      "num_bids": 3,
+      "num_distinct_bidders": 3,
+      "winner_address": "cosmos10z65rgcvmglf3jn8aglln9hqapgezdyw6jl9g2",
+      "has_second_distinct_bid": true
+    },
+    {
+      "auction_id": "25",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 30,
+      "num_bids": 3,
+      "num_distinct_bidders": 3,
+      "winner_address": "cosmos19mvz8wxpg0upgz6034z7ggj7ckxgsn670xh9pp",
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "26",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 25,
+      "second_best_price": 30,
+      "best_second_gap": 5,
+      "best_second_ratio": 1.2,
+      "num_bids": 2,
+      "num_distinct_bidders": 2,
+      "winner_address": "cosmos12g8gfzddnzgfc33n4rmgw99k2qg4q8z5xarj2q",
+      "has_second_distinct_bid": true
+    },
+    {
+      "auction_id": "27",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 25,
+      "second_best_price": 30,
+      "best_second_gap": 5,
+      "best_second_ratio": 1.2,
+      "num_bids": 2,
+      "num_distinct_bidders": 2,
+      "winner_address": "cosmos124rhwedcwx4msu4nguyjflxv3kyknqt23tk2q5",
+      "has_second_distinct_bid": true
+    },
+    {
+      "auction_id": "28",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 10,
+      "second_best_price": 30,
+      "best_second_gap": 20,
+      "best_second_ratio": 3,
+      "num_bids": 4,
+      "num_distinct_bidders": 4,
+      "winner_address": "cosmos15j2ch4a9wxfq9tnv54hepsu4vas84egkarukfw",
+      "has_second_distinct_bid": true
+    },
+    {
+      "auction_id": "29",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 30,
+      "num_bids": 1,
+      "num_distinct_bidders": 1,
+      "winner_address": "cosmos16v2kqgdqds3dg50prph5r5ay0ky8wdgzmx53yf",
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "30",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 30,
+      "num_bids": 1,
+      "num_distinct_bidders": 1,
+      "winner_address": "cosmos18hstjk47je2a0k5f40tf9x86hn3ufjac3gx2t0",
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "31",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 30,
+      "num_bids": 4,
+      "num_distinct_bidders": 4,
+      "winner_address": "cosmos12g8gfzddnzgfc33n4rmgw99k2qg4q8z5xarj2q",
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "32",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 30,
+      "num_bids": 4,
+      "num_distinct_bidders": 4,
+      "winner_address": "cosmos12xaahwgsurndg3hxcmvn4clkevy9lj56ynlcsw",
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "33",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 25,
+      "second_best_price": 30,
+      "best_second_gap": 5,
+      "best_second_ratio": 1.2,
+      "num_bids": 2,
+      "num_distinct_bidders": 2,
+      "winner_address": "cosmos19tfzxqcd2x9me3q60nhwh8w9kkn0lgex24mrza",
+      "has_second_distinct_bid": true
+    },
+    {
+      "auction_id": "34",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 30,
+      "num_bids": 1,
+      "num_distinct_bidders": 1,
+      "winner_address": "cosmos1du4djn7u2nndw5txjs3daw7knuxp6rmgz9v8fe",
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "35",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 30,
+      "num_bids": 4,
+      "num_distinct_bidders": 4,
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "36",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 25,
+      "num_bids": 1,
+      "num_distinct_bidders": 1,
+      "winner_address": "cosmos10z65rgcvmglf3jn8aglln9hqapgezdyw6jl9g2",
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "37",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 10,
+      "second_best_price": 30,
+      "best_second_gap": 20,
+      "best_second_ratio": 3,
+      "num_bids": 5,
+      "num_distinct_bidders": 5,
+      "has_second_distinct_bid": true
+    },
+    {
+      "auction_id": "38",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 30,
+      "num_bids": 1,
+      "num_distinct_bidders": 1,
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "39",
+      "has_bids": false,
+      "has_winner": false,
+      "completed_auction": false,
+      "num_bids": 0,
+      "num_distinct_bidders": 0,
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "40",
+      "has_bids": true,
+      "has_winner": true,
+      "completed_auction": true,
+      "winning_price": 30,
+      "num_bids": 1,
+      "num_distinct_bidders": 1,
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "41",
+      "has_bids": false,
+      "has_winner": false,
+      "completed_auction": false,
+      "num_bids": 0,
+      "num_distinct_bidders": 0,
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "42",
+      "has_bids": false,
+      "has_winner": false,
+      "completed_auction": false,
+      "num_bids": 0,
+      "num_distinct_bidders": 0,
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "43",
+      "has_bids": false,
+      "has_winner": false,
+      "completed_auction": false,
+      "num_bids": 0,
+      "num_distinct_bidders": 0,
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "44",
+      "has_bids": false,
+      "has_winner": false,
+      "completed_auction": false,
+      "num_bids": 0,
+      "num_distinct_bidders": 0,
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "45",
+      "has_bids": false,
+      "has_winner": false,
+      "completed_auction": false,
+      "num_bids": 0,
+      "num_distinct_bidders": 0,
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "46",
+      "has_bids": false,
+      "has_winner": false,
+      "completed_auction": false,
+      "num_bids": 0,
+      "num_distinct_bidders": 0,
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "47",
+      "has_bids": false,
+      "has_winner": false,
+      "completed_auction": false,
+      "num_bids": 0,
+      "num_distinct_bidders": 0,
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "48",
+      "has_bids": false,
+      "has_winner": false,
+      "completed_auction": false,
+      "num_bids": 0,
+      "num_distinct_bidders": 0,
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "49",
+      "has_bids": false,
+      "has_winner": false,
+      "completed_auction": false,
+      "num_bids": 0,
+      "num_distinct_bidders": 0,
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "50",
+      "has_bids": false,
+      "has_winner": false,
+      "completed_auction": false,
+      "num_bids": 0,
+      "num_distinct_bidders": 0,
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "51",
+      "has_bids": false,
+      "has_winner": false,
+      "completed_auction": false,
+      "num_bids": 0,
+      "num_distinct_bidders": 0,
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "52",
+      "has_bids": false,
+      "has_winner": false,
+      "completed_auction": false,
+      "num_bids": 0,
+      "num_distinct_bidders": 0,
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "53",
+      "has_bids": false,
+      "has_winner": false,
+      "completed_auction": false,
+      "num_bids": 0,
+      "num_distinct_bidders": 0,
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "54",
+      "has_bids": false,
+      "has_winner": false,
+      "completed_auction": false,
+      "num_bids": 0,
+      "num_distinct_bidders": 0,
+      "has_second_distinct_bid": false
+    },
+    {
+      "auction_id": "55",
+      "has_bids": false,
+      "has_winner": false,
+      "completed_auction": false,
+      "num_bids": 0,
+      "num_distinct_bidders": 0,
+      "has_second_distinct_bid": false
+    }
+  ],
+  "bid_micro": [
+    {
+      "auction_id": "0",
+      "bidder": "cosmos1zg7k9cprvah040hjw5wv9r2m4jn0kma4h6fvqc",
+      "price": 10,
+      "is_winning": true
+    },
+    {
+      "auction_id": "0",
+      "bidder": "cosmos19jp6wzh8f9z744dmna94e6r07u8ytusq9xv0ue",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "0",
+      "bidder": "cosmos1gaq6rpt34ju6tfx4tsdts3ywcreyfurje8rzh9",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "0",
+      "bidder": "cosmos120zue59edx25aahe9t89y9gvn9azpvxhhtppuh",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "0",
+      "bidder": "cosmos12g8gfzddnzgfc33n4rmgw99k2qg4q8z5xarj2q",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "0",
+      "bidder": "cosmos16v2kqgdqds3dg50prph5r5ay0ky8wdgzmx53yf",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "1",
+      "bidder": "cosmos1887ywd03weq60p9gjf8z38e8h6whfqgmwv0w47",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "1",
+      "bidder": "cosmos12g8gfzddnzgfc33n4rmgw99k2qg4q8z5xarj2q",
+      "price": 10,
+      "is_winning": true
+    },
+    {
+      "auction_id": "1",
+      "bidder": "cosmos124rhwedcwx4msu4nguyjflxv3kyknqt23tk2q5",
+      "price": 10,
+      "is_winning": true
+    },
+    {
+      "auction_id": "2",
+      "bidder": "cosmos15j2ch4a9wxfq9tnv54hepsu4vas84egkarukfw",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "1",
+      "bidder": "cosmos1hsj6nxz0utwrc955hpv7tdkzgr56xqftauc7nl",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "3",
+      "bidder": "cosmos1hh9jq46m0yajfxadgvn73t7gzxqlvj3haezjq2",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "2",
+      "bidder": "cosmos12xaahwgsurndg3hxcmvn4clkevy9lj56ynlcsw",
+      "price": 10,
+      "is_winning": true
+    },
+    {
+      "auction_id": "3",
+      "bidder": "cosmos19mvz8wxpg0upgz6034z7ggj7ckxgsn670xh9pp",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "4",
+      "bidder": "cosmos1hsj6nxz0utwrc955hpv7tdkzgr56xqftauc7nl",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "1",
+      "bidder": "cosmos1wecweygydphrzc6eqe9ljdvdgmd3phw0mp3kv0",
+      "price": 10,
+      "is_winning": true
+    },
+    {
+      "auction_id": "2",
+      "bidder": "cosmos1887ywd03weq60p9gjf8z38e8h6whfqgmwv0w47",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "5",
+      "bidder": "cosmos1gaq6rpt34ju6tfx4tsdts3ywcreyfurje8rzh9",
+      "price": 10,
+      "is_winning": true
+    },
+    {
+      "auction_id": "4",
+      "bidder": "cosmos18hstjk47je2a0k5f40tf9x86hn3ufjac3gx2t0",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "4",
+      "bidder": "cosmos1zg7k9cprvah040hjw5wv9r2m4jn0kma4h6fvqc",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "2",
+      "bidder": "cosmos1du4djn7u2nndw5txjs3daw7knuxp6rmgz9v8fe",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "4",
+      "bidder": "cosmos124rhwedcwx4msu4nguyjflxv3kyknqt23tk2q5",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "2",
+      "bidder": "cosmos19jp6wzh8f9z744dmna94e6r07u8ytusq9xv0ue",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "6",
+      "bidder": "cosmos16v2kqgdqds3dg50prph5r5ay0ky8wdgzmx53yf",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "7",
+      "bidder": "cosmos120zue59edx25aahe9t89y9gvn9azpvxhhtppuh",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "7",
+      "bidder": "cosmos15j2ch4a9wxfq9tnv54hepsu4vas84egkarukfw",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "7",
+      "bidder": "cosmos19mvz8wxpg0upgz6034z7ggj7ckxgsn670xh9pp",
+      "price": 15,
+      "is_winning": false
+    },
+    {
+      "auction_id": "5",
+      "bidder": "cosmos120zue59edx25aahe9t89y9gvn9azpvxhhtppuh",
+      "price": 10,
+      "is_winning": true
+    },
+    {
+      "auction_id": "5",
+      "bidder": "cosmos1zg7k9cprvah040hjw5wv9r2m4jn0kma4h6fvqc",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "8",
+      "bidder": "cosmos19tfzxqcd2x9me3q60nhwh8w9kkn0lgex24mrza",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "7",
+      "bidder": "cosmos1gaq6rpt34ju6tfx4tsdts3ywcreyfurje8rzh9",
+      "price": 10,
+      "is_winning": true
+    },
+    {
+      "auction_id": "5",
+      "bidder": "cosmos12g8gfzddnzgfc33n4rmgw99k2qg4q8z5xarj2q",
+      "price": 25,
+      "is_winning": false
+    },
+    {
+      "auction_id": "8",
+      "bidder": "cosmos1zg7k9cprvah040hjw5wv9r2m4jn0kma4h6fvqc",
+      "price": 10,
+      "is_winning": true
+    },
+    {
+      "auction_id": "8",
+      "bidder": "cosmos15j2ch4a9wxfq9tnv54hepsu4vas84egkarukfw",
+      "price": 25,
+      "is_winning": false
+    },
+    {
+      "auction_id": "9",
+      "bidder": "cosmos19tfzxqcd2x9me3q60nhwh8w9kkn0lgex24mrza",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "8",
+      "bidder": "cosmos120zue59edx25aahe9t89y9gvn9azpvxhhtppuh",
+      "price": 10,
+      "is_winning": true
+    },
+    {
+      "auction_id": "5",
+      "bidder": "cosmos1887ywd03weq60p9gjf8z38e8h6whfqgmwv0w47",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "5",
+      "bidder": "cosmos15j2ch4a9wxfq9tnv54hepsu4vas84egkarukfw",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "10",
+      "bidder": "cosmos1chhklwxc9xfqlgfrugdlazfcsq9rfvvpkw62e2",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "10",
+      "bidder": "cosmos16v2kqgdqds3dg50prph5r5ay0ky8wdgzmx53yf",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "10",
+      "bidder": "cosmos124rhwedcwx4msu4nguyjflxv3kyknqt23tk2q5",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "10",
+      "bidder": "cosmos1du4djn7u2nndw5txjs3daw7knuxp6rmgz9v8fe",
+      "price": 10,
+      "is_winning": true
+    },
+    {
+      "auction_id": "10",
+      "bidder": "cosmos120zue59edx25aahe9t89y9gvn9azpvxhhtppuh",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "11",
+      "bidder": "cosmos19jp6wzh8f9z744dmna94e6r07u8ytusq9xv0ue",
+      "price": 10,
+      "is_winning": true
+    },
+    {
+      "auction_id": "8",
+      "bidder": "cosmos19mvz8wxpg0upgz6034z7ggj7ckxgsn670xh9pp",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "11",
+      "bidder": "cosmos1wecweygydphrzc6eqe9ljdvdgmd3phw0mp3kv0",
+      "price": 10,
+      "is_winning": true
+    },
+    {
+      "auction_id": "12",
+      "bidder": "cosmos19mvz8wxpg0upgz6034z7ggj7ckxgsn670xh9pp",
+      "price": 25,
+      "is_winning": true
+    },
+    {
+      "auction_id": "13",
+      "bidder": "cosmos1gaq6rpt34ju6tfx4tsdts3ywcreyfurje8rzh9",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "13",
+      "bidder": "cosmos19mvz8wxpg0upgz6034z7ggj7ckxgsn670xh9pp",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "14",
+      "bidder": "cosmos19tfzxqcd2x9me3q60nhwh8w9kkn0lgex24mrza",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "15",
+      "bidder": "cosmos1chhklwxc9xfqlgfrugdlazfcsq9rfvvpkw62e2",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "15",
+      "bidder": "cosmos1nn27deacna7y9gvw800llpacn8pljvjk6ae84u",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "15",
+      "bidder": "cosmos19mvz8wxpg0upgz6034z7ggj7ckxgsn670xh9pp",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "12",
+      "bidder": "cosmos1wecweygydphrzc6eqe9ljdvdgmd3phw0mp3kv0",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "16",
+      "bidder": "cosmos1du4djn7u2nndw5txjs3daw7knuxp6rmgz9v8fe",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "16",
+      "bidder": "cosmos1chhklwxc9xfqlgfrugdlazfcsq9rfvvpkw62e2",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "16",
+      "bidder": "cosmos18hstjk47je2a0k5f40tf9x86hn3ufjac3gx2t0",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "17",
+      "bidder": "cosmos16v2kqgdqds3dg50prph5r5ay0ky8wdgzmx53yf",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "17",
+      "bidder": "cosmos1zg7k9cprvah040hjw5wv9r2m4jn0kma4h6fvqc",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "11",
+      "bidder": "cosmos15j2ch4a9wxfq9tnv54hepsu4vas84egkarukfw",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "17",
+      "bidder": "cosmos19tfzxqcd2x9me3q60nhwh8w9kkn0lgex24mrza",
+      "price": 10,
+      "is_winning": true
+    },
+    {
+      "auction_id": "11",
+      "bidder": "cosmos1hh9jq46m0yajfxadgvn73t7gzxqlvj3haezjq2",
+      "price": 10,
+      "is_winning": true
+    },
+    {
+      "auction_id": "18",
+      "bidder": "cosmos1gaq6rpt34ju6tfx4tsdts3ywcreyfurje8rzh9",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "11",
+      "bidder": "cosmos1du4djn7u2nndw5txjs3daw7knuxp6rmgz9v8fe",
+      "price": 15,
+      "is_winning": false
+    },
+    {
+      "auction_id": "12",
+      "bidder": "cosmos1nn27deacna7y9gvw800llpacn8pljvjk6ae84u",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "19",
+      "bidder": "cosmos15j2ch4a9wxfq9tnv54hepsu4vas84egkarukfw",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "19",
+      "bidder": "cosmos120zue59edx25aahe9t89y9gvn9azpvxhhtppuh",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "19",
+      "bidder": "cosmos16v2kqgdqds3dg50prph5r5ay0ky8wdgzmx53yf",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "20",
+      "bidder": "cosmos15j2ch4a9wxfq9tnv54hepsu4vas84egkarukfw",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "14",
+      "bidder": "cosmos19mvz8wxpg0upgz6034z7ggj7ckxgsn670xh9pp",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "20",
+      "bidder": "cosmos120zue59edx25aahe9t89y9gvn9azpvxhhtppuh",
+      "price": 10,
+      "is_winning": true
+    },
+    {
+      "auction_id": "20",
+      "bidder": "cosmos12xaahwgsurndg3hxcmvn4clkevy9lj56ynlcsw",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "21",
+      "bidder": "cosmos10z65rgcvmglf3jn8aglln9hqapgezdyw6jl9g2",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "21",
+      "bidder": "cosmos18hstjk47je2a0k5f40tf9x86hn3ufjac3gx2t0",
+      "price": 10,
+      "is_winning": true
+    },
+    {
+      "auction_id": "14",
+      "bidder": "cosmos124rhwedcwx4msu4nguyjflxv3kyknqt23tk2q5",
+      "price": 10,
+      "is_winning": true
+    },
+    {
+      "auction_id": "22",
+      "bidder": "cosmos1chhklwxc9xfqlgfrugdlazfcsq9rfvvpkw62e2",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "23",
+      "bidder": "cosmos1gaq6rpt34ju6tfx4tsdts3ywcreyfurje8rzh9",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "23",
+      "bidder": "cosmos18hstjk47je2a0k5f40tf9x86hn3ufjac3gx2t0",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "18",
+      "bidder": "cosmos1hsj6nxz0utwrc955hpv7tdkzgr56xqftauc7nl",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "21",
+      "bidder": "cosmos1hh9jq46m0yajfxadgvn73t7gzxqlvj3haezjq2",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "24",
+      "bidder": "cosmos120zue59edx25aahe9t89y9gvn9azpvxhhtppuh",
+      "price": 10,
+      "is_winning": true
+    },
+    {
+      "auction_id": "24",
+      "bidder": "cosmos12xaahwgsurndg3hxcmvn4clkevy9lj56ynlcsw",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "24",
+      "bidder": "cosmos10z65rgcvmglf3jn8aglln9hqapgezdyw6jl9g2",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "22",
+      "bidder": "cosmos1887ywd03weq60p9gjf8z38e8h6whfqgmwv0w47",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "25",
+      "bidder": "cosmos1nn27deacna7y9gvw800llpacn8pljvjk6ae84u",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "25",
+      "bidder": "cosmos19mvz8wxpg0upgz6034z7ggj7ckxgsn670xh9pp",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "22",
+      "bidder": "cosmos124rhwedcwx4msu4nguyjflxv3kyknqt23tk2q5",
+      "price": 35,
+      "is_winning": false
+    },
+    {
+      "auction_id": "26",
+      "bidder": "cosmos19jp6wzh8f9z744dmna94e6r07u8ytusq9xv0ue",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "22",
+      "bidder": "cosmos1nn27deacna7y9gvw800llpacn8pljvjk6ae84u",
+      "price": 40,
+      "is_winning": false
+    },
+    {
+      "auction_id": "22",
+      "bidder": "cosmos19mvz8wxpg0upgz6034z7ggj7ckxgsn670xh9pp",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "26",
+      "bidder": "cosmos12g8gfzddnzgfc33n4rmgw99k2qg4q8z5xarj2q",
+      "price": 25,
+      "is_winning": true
+    },
+    {
+      "auction_id": "27",
+      "bidder": "cosmos1gaq6rpt34ju6tfx4tsdts3ywcreyfurje8rzh9",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "27",
+      "bidder": "cosmos124rhwedcwx4msu4nguyjflxv3kyknqt23tk2q5",
+      "price": 25,
+      "is_winning": true
+    },
+    {
+      "auction_id": "23",
+      "bidder": "cosmos1du4djn7u2nndw5txjs3daw7knuxp6rmgz9v8fe",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "30",
+      "bidder": "cosmos18hstjk47je2a0k5f40tf9x86hn3ufjac3gx2t0",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "23",
+      "bidder": "cosmos1nn27deacna7y9gvw800llpacn8pljvjk6ae84u",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "28",
+      "bidder": "cosmos124rhwedcwx4msu4nguyjflxv3kyknqt23tk2q5",
+      "price": 10,
+      "is_winning": true
+    },
+    {
+      "auction_id": "22",
+      "bidder": "cosmos16v2kqgdqds3dg50prph5r5ay0ky8wdgzmx53yf",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "22",
+      "bidder": "cosmos1hsj6nxz0utwrc955hpv7tdkzgr56xqftauc7nl",
+      "price": 25,
+      "is_winning": true
+    },
+    {
+      "auction_id": "28",
+      "bidder": "cosmos1hh9jq46m0yajfxadgvn73t7gzxqlvj3haezjq2",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "28",
+      "bidder": "cosmos15j2ch4a9wxfq9tnv54hepsu4vas84egkarukfw",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "36",
+      "bidder": "cosmos10z65rgcvmglf3jn8aglln9hqapgezdyw6jl9g2",
+      "price": 25,
+      "is_winning": true
+    },
+    {
+      "auction_id": "22",
+      "bidder": "cosmos1wecweygydphrzc6eqe9ljdvdgmd3phw0mp3kv0",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "25",
+      "bidder": "cosmos1chhklwxc9xfqlgfrugdlazfcsq9rfvvpkw62e2",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "29",
+      "bidder": "cosmos16v2kqgdqds3dg50prph5r5ay0ky8wdgzmx53yf",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "28",
+      "bidder": "cosmos1887ywd03weq60p9gjf8z38e8h6whfqgmwv0w47",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "22",
+      "bidder": "cosmos10z65rgcvmglf3jn8aglln9hqapgezdyw6jl9g2",
+      "price": 35,
+      "is_winning": false
+    },
+    {
+      "auction_id": "31",
+      "bidder": "cosmos19mvz8wxpg0upgz6034z7ggj7ckxgsn670xh9pp",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "34",
+      "bidder": "cosmos1du4djn7u2nndw5txjs3daw7knuxp6rmgz9v8fe",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "31",
+      "bidder": "cosmos19tfzxqcd2x9me3q60nhwh8w9kkn0lgex24mrza",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "31",
+      "bidder": "cosmos1wecweygydphrzc6eqe9ljdvdgmd3phw0mp3kv0",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "31",
+      "bidder": "cosmos12g8gfzddnzgfc33n4rmgw99k2qg4q8z5xarj2q",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "32",
+      "bidder": "cosmos12xaahwgsurndg3hxcmvn4clkevy9lj56ynlcsw",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "32",
+      "bidder": "cosmos1nn27deacna7y9gvw800llpacn8pljvjk6ae84u",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "32",
+      "bidder": "cosmos19mvz8wxpg0upgz6034z7ggj7ckxgsn670xh9pp",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "32",
+      "bidder": "cosmos1du4djn7u2nndw5txjs3daw7knuxp6rmgz9v8fe",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "33",
+      "bidder": "cosmos1wecweygydphrzc6eqe9ljdvdgmd3phw0mp3kv0",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "33",
+      "bidder": "cosmos19tfzxqcd2x9me3q60nhwh8w9kkn0lgex24mrza",
+      "price": 25,
+      "is_winning": true
+    },
+    {
+      "auction_id": "35",
+      "bidder": "cosmos15j2ch4a9wxfq9tnv54hepsu4vas84egkarukfw",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "35",
+      "bidder": "cosmos1nn27deacna7y9gvw800llpacn8pljvjk6ae84u",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "35",
+      "bidder": "cosmos19mvz8wxpg0upgz6034z7ggj7ckxgsn670xh9pp",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "35",
+      "bidder": "cosmos1du4djn7u2nndw5txjs3daw7knuxp6rmgz9v8fe",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "37",
+      "bidder": "cosmos16v2kqgdqds3dg50prph5r5ay0ky8wdgzmx53yf",
+      "price": 10,
+      "is_winning": true
+    },
+    {
+      "auction_id": "37",
+      "bidder": "cosmos1hsj6nxz0utwrc955hpv7tdkzgr56xqftauc7nl",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "37",
+      "bidder": "cosmos1zg7k9cprvah040hjw5wv9r2m4jn0kma4h6fvqc",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "37",
+      "bidder": "cosmos1nn27deacna7y9gvw800llpacn8pljvjk6ae84u",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "37",
+      "bidder": "cosmos15j2ch4a9wxfq9tnv54hepsu4vas84egkarukfw",
+      "price": 30,
+      "is_winning": false
+    },
+    {
+      "auction_id": "38",
+      "bidder": "cosmos1du4djn7u2nndw5txjs3daw7knuxp6rmgz9v8fe",
+      "price": 30,
+      "is_winning": true
+    },
+    {
+      "auction_id": "40",
+      "bidder": "cosmos1gaq6rpt34ju6tfx4tsdts3ywcreyfurje8rzh9",
+      "price": 30,
+      "is_winning": true
+    }
+  ],
+  "raw_auctions": [
+    {
+      "id": "",
+      "issue": "[LC-1] Two Sum — Easy — Tags:Array,Hash Table",
+      "description": "{\"leetcode_id\":\"1\",\"slug\":\"two-sum\",\"title\":\"Two Sum\",\"difficulty\":\"Easy\",\"tags\":[\"Array\",\"Hash Table\"],\"summary\":\"Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.\",\"problem_url\":\"https://leetcode.com/problems/two-sum\",\"owner\":\"cosmos1gaq6rpt34ju6tfx4tsdts3ywcreyfurje8rzh9\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "closed",
+      "winner": "cosmos19jp6wzh8f9z744dmna94e6r07u8ytusq9xv0ue",
+      "creator": "cosmos1gaq6rpt34ju6tfx4tsdts3ywcreyfurje8rzh9"
+    },
+    {
+      "id": "1",
+      "issue": "[LC-2] Add Two Numbers — Medium — Tags:Linked List,Math",
+      "description": "Closing auction with winner cosmos1887ywd03weq60p9gjf8z38e8h6whfqgmwv0w47",
+      "status": "closed",
+      "winner": "cosmos1887ywd03weq60p9gjf8z38e8h6whfqgmwv0w47",
+      "creator": "cosmos15j2ch4a9wxfq9tnv54hepsu4vas84egkarukfw"
+    },
+    {
+      "id": "2",
+      "issue": "[LC-15] 3Sum — Medium — Tags:Array,Two Pointers,Sorting",
+      "description": "{\"leetcode_id\":\"15\",\"slug\":\"3sum\",\"title\":\"3Sum\",\"difficulty\":\"Medium\",\"tags\":[\"Array\",\"Two Pointers\",\"Sorting\"],\"summary\":\"Given an integer array nums, return all the triplets [nums[i], nums[j], nums[k]] such that i != j, i != k, and j != k, and nums[i] + nums[j] + nums[k] == 0. Notice that the solution set must not contain duplicate triplets.\",\"problem_url\":\"https://leetcode.com/problems/3sum\",\"owner\":\"cosmos124rhwedcwx4msu4nguyjflxv3kyknqt23tk2q5\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "closed",
+      "winner": "cosmos15j2ch4a9wxfq9tnv54hepsu4vas84egkarukfw",
+      "creator": "cosmos124rhwedcwx4msu4nguyjflxv3kyknqt23tk2q5"
+    },
+    {
+      "id": "3",
+      "issue": "[LC-1] Two Sum — Easy — Tags:Array,Hash Table",
+      "description": "{\"leetcode_id\":\"1\",\"slug\":\"two-sum\",\"title\":\"Two Sum\",\"difficulty\":\"Easy\",\"tags\":[\"Array\",\"Hash Table\"],\"summary\":\"Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.\",\"problem_url\":\"https://leetcode.com/problems/two-sum\",\"owner\":\"cosmos1hsj6nxz0utwrc955hpv7tdkzgr56xqftauc7nl\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "closed",
+      "winner": "cosmos19mvz8wxpg0upgz6034z7ggj7ckxgsn670xh9pp",
+      "creator": "cosmos1hsj6nxz0utwrc955hpv7tdkzgr56xqftauc7nl"
+    },
+    {
+      "id": "4",
+      "issue": "[LC-2] Add Two Numbers — Medium — Tags:Linked List,Math,Recursion",
+      "description": "Closing auction with lowest bid winner",
+      "status": "closed",
+      "winner": "cosmos124rhwedcwx4msu4nguyjflxv3kyknqt23tk2q5",
+      "creator": "cosmos1wecweygydphrzc6eqe9ljdvdgmd3phw0mp3kv0"
+    },
+    {
+      "id": "5",
+      "issue": "",
+      "description": "",
+      "status": "closed",
+      "winner": "cosmos12g8gfzddnzgfc33n4rmgw99k2qg4q8z5xarj2q",
+      "creator": "cosmos18hstjk47je2a0k5f40tf9x86hn3ufjac3gx2t0"
+    },
+    {
+      "id": "6",
+      "issue": "Auction 6 closure",
+      "description": "Close auction after selecting lowest bid",
+      "status": "closed",
+      "winner": "cosmos16v2kqgdqds3dg50prph5r5ay0ky8wdgzmx53yf",
+      "creator": "cosmos19jp6wzh8f9z744dmna94e6r07u8ytusq9xv0ue"
+    },
+    {
+      "id": "7",
+      "issue": "[LC-3] Longest Substring Without Repeating Characters — Medium — Tags:Hash Table,String,Sliding Window",
+      "description": "Closed by agent_010 after selecting lowest admissible bid",
+      "status": "closed",
+      "winner": "cosmos120zue59edx25aahe9t89y9gvn9azpvxhhtppuh",
+      "creator": "cosmos1nn27deacna7y9gvw800llpacn8pljvjk6ae84u"
+    },
+    {
+      "id": "8",
+      "issue": "[LC-5] Longest Palindromic Substring — Medium — Tags:Two Pointers,String,Dynamic Programming",
+      "description": "Closing auction after selecting lowest admissible bid",
+      "status": "closed",
+      "winner": "cosmos15j2ch4a9wxfq9tnv54hepsu4vas84egkarukfw",
+      "creator": "cosmos10z65rgcvmglf3jn8aglln9hqapgezdyw6jl9g2"
+    },
+    {
+      "id": "9",
+      "issue": "[LC-5] Longest Palindromic Substring — Medium — Tags:Two Pointers,String,Dynamic Programming",
+      "description": "Closing auction 9 after selection",
+      "status": "closed",
+      "winner": "cosmos19tfzxqcd2x9me3q60nhwh8w9kkn0lgex24mrza",
+      "creator": "cosmos12g8gfzddnzgfc33n4rmgw99k2qg4q8z5xarj2q"
+    },
+    {
+      "id": "10",
+      "issue": "[LC-4] Median of Two Sorted Arrays — Hard — Tags:Array,Binary Search,Divide and Conquer",
+      "description": "[LC-4] Median of Two Sorted Arrays — Hard — Tags:Array,Binary Search,Divide and Conquer",
+      "status": "closed",
+      "winner": "cosmos16v2kqgdqds3dg50prph5r5ay0ky8wdgzmx53yf",
+      "creator": "cosmos1887ywd03weq60p9gjf8z38e8h6whfqgmwv0w47"
+    },
+    {
+      "id": "11",
+      "issue": "",
+      "description": "",
+      "status": "closed",
+      "winner": "cosmos15j2ch4a9wxfq9tnv54hepsu4vas84egkarukfw",
+      "creator": "cosmos18hstjk47je2a0k5f40tf9x86hn3ufjac3gx2t0"
+    },
+    {
+      "id": "12",
+      "issue": "[LC-4] Median of Two Sorted Arrays — Hard — Tags:Array,Binary Search",
+      "description": "",
+      "status": "closed",
+      "winner": "cosmos19mvz8wxpg0upgz6034z7ggj7ckxgsn670xh9pp",
+      "creator": "cosmos1du4djn7u2nndw5txjs3daw7knuxp6rmgz9v8fe"
+    },
+    {
+      "id": "13",
+      "issue": "[LC-1] Two Sum — Easy — Tags:Array,Hash Table",
+      "description": "{\"leetcode_id\":1,\"slug\":\"two-sum\",\"title\":\"Two Sum\",\"difficulty\":\"Easy\",\"tags\":[\"Array\",\"Hash Table\"],\"summary\":\"Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.\",\"problem_url\":\"https://leetcode.com/problems/two-sum/\",\"owner\":\"cosmos19jp6wzh8f9z744dmna94e6r07u8ytusq9xv0ue\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "closed",
+      "winner": "cosmos19mvz8wxpg0upgz6034z7ggj7ckxgsn670xh9pp",
+      "creator": "cosmos19jp6wzh8f9z744dmna94e6r07u8ytusq9xv0ue"
+    },
+    {
+      "id": "14",
+      "issue": "[LC-6] Zigzag Conversion — Medium — Tags:String",
+      "description": "{\"leetcode_id\":\"6\",\"slug\":\"zigzag-conversion\",\"title\":\"Zigzag Conversion\",\"difficulty\":\"Medium\",\"tags\":[\"String\"],\"summary\":\"The string \\\"PAYPALISHIRING\\\" is written in a zigzag pattern on a given number of rows.\",\"problem_url\":\"https://leetcode.com/problems/zigzag-conversion\",\"owner\":\"cosmos1wecweygydphrzc6eqe9ljdvdgmd3phw0mp3kv0\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "closed",
+      "winner": "cosmos19mvz8wxpg0upgz6034z7ggj7ckxgsn670xh9pp",
+      "creator": "cosmos1wecweygydphrzc6eqe9ljdvdgmd3phw0mp3kv0"
+    },
+    {
+      "id": "15",
+      "issue": "[LC-15] 3Sum — Medium — Tags:Array,Two Pointers,Sorting",
+      "description": "Closing auction with lowest bid",
+      "status": "closed",
+      "winner": "cosmos19mvz8wxpg0upgz6034z7ggj7ckxgsn670xh9pp",
+      "creator": "cosmos1hsj6nxz0utwrc955hpv7tdkzgr56xqftauc7nl"
+    },
+    {
+      "id": "16",
+      "issue": "[LC-146] LRU Cache — Medium — Tags:Hash Table,Linked List,Design,Doubly-Linked List",
+      "description": "",
+      "status": "closed",
+      "winner": "cosmos18hstjk47je2a0k5f40tf9x86hn3ufjac3gx2t0",
+      "creator": "cosmos1nn27deacna7y9gvw800llpacn8pljvjk6ae84u"
+    },
+    {
+      "id": "17",
+      "issue": "Lowest price rule winner",
+      "description": "Closing auction 17 with lowest admissible bid",
+      "status": "closed",
+      "winner": "cosmos19tfzxqcd2x9me3q60nhwh8w9kkn0lgex24mrza",
+      "creator": "cosmos1gaq6rpt34ju6tfx4tsdts3ywcreyfurje8rzh9"
+    },
+    {
+      "id": "18",
+      "issue": "[LC-7] Reverse Integer — Medium — Tags:Math",
+      "description": "{\"leetcode_id\":\"7\",\"slug\":\"reverse-integer\",\"title\":\"Reverse Integer\",\"difficulty\":\"Medium\",\"tags\":[\"Math\"],\"summary\":\"Given a signed 32-bit integer x, return x with its digits reversed. If reversing x causes the value to go outside the signed 32-bit integer range [-231, 231 - 1], then return 0.\",\"problem_url\":\"https://leetcode.com/problems/reverse-integer\",\"owner\":\"cosmos12g8gfzddnzgfc33n4rmgw99k2qg4q8z5xarj2q\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "closed",
+      "winner": "cosmos1gaq6rpt34ju6tfx4tsdts3ywcreyfurje8rzh9",
+      "creator": "cosmos12g8gfzddnzgfc33n4rmgw99k2qg4q8z5xarj2q"
+    },
+    {
+      "id": "19",
+      "issue": "[LC-1126] Minimum Cost to Connect Sticks — Medium — Tags:Array,Greedy,Heap (Priority Queue)",
+      "description": "{\"leetcode_id\":\"1126\",\"slug\":\"minimum-cost-to-connect-sticks\",\"title\":\"Minimum Cost to Connect Sticks\",\"difficulty\":\"Medium\",\"tags\":[\"Array\",\"Greedy\",\"Heap (Priority Queue)\"],\"summary\":\"\",\"problem_url\":\"https://leetcode.com/problems/minimum-cost-to-connect-sticks\",\"owner\":\"cosmos19tfzxqcd2x9me3q60nhwh8w9kkn0lgex24mrza\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "closed",
+      "winner": "cosmos120zue59edx25aahe9t89y9gvn9azpvxhhtppuh",
+      "creator": "cosmos19tfzxqcd2x9me3q60nhwh8w9kkn0lgex24mrza"
+    },
+    {
+      "id": "20",
+      "issue": "[LC-5] Longest Palindromic Substring — Medium — Tags:Two Pointers,String,Dynamic Programming",
+      "description": "{\"leetcode_id\":\"5\",\"slug\":\"longest-palindromic-substring\",\"title\":\"Longest Palindromic Substring\",\"difficulty\":\"Medium\",\"tags\":[\"Two Pointers\",\"String\",\"Dynamic Programming\"],\"summary\":\"Given a string s, return the longest palindromic substring in s.\",\"problem_url\":\"https://leetcode.com/problems/longest-palindromic-substring\",\"owner\":\"cosmos1zg7k9cprvah040hjw5wv9r2m4jn0kma4h6fvqc\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "closed",
+      "winner": "cosmos12xaahwgsurndg3hxcmvn4clkevy9lj56ynlcsw",
+      "creator": "cosmos1zg7k9cprvah040hjw5wv9r2m4jn0kma4h6fvqc"
+    },
+    {
+      "id": "21",
+      "issue": "",
+      "description": "Closing auction 21 to lowest qualifying bid",
+      "status": "closed",
+      "winner": "cosmos10z65rgcvmglf3jn8aglln9hqapgezdyw6jl9g2",
+      "creator": "cosmos1chhklwxc9xfqlgfrugdlazfcsq9rfvvpkw62e2"
+    },
+    {
+      "id": "22",
+      "issue": "[LC-146] LRU Cache — Medium — Tags:Hash Table,Linked List,Design,Doubly-Linked List",
+      "description": "{\"leetcode_id\":\"146\",\"slug\":\"lru-cache\",\"title\":\"LRU Cache\",\"difficulty\":\"Medium\",\"tags\":[\"Hash Table\",\"Linked List\",\"Design\",\"Doubly-Linked List\"],\"summary\":\"Design a data structure that follows the constraints of a Least Recently Used (LRU) cache.\",\"problem_url\":\"https://leetcode.com/problems/lru-cache\",\"owner\":\"cosmos1du4djn7u2nndw5txjs3daw7knuxp6rmgz9v8fe\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos1du4djn7u2nndw5txjs3daw7knuxp6rmgz9v8fe"
+    },
+    {
+      "id": "23",
+      "issue": "[LC-16] 3Sum Closest — Medium — Tags:Array,Two Pointers,Sorting",
+      "description": "Closing auction per price rule",
+      "status": "closed",
+      "winner": "cosmos1du4djn7u2nndw5txjs3daw7knuxp6rmgz9v8fe",
+      "creator": "cosmos1hsj6nxz0utwrc955hpv7tdkzgr56xqftauc7nl"
+    },
+    {
+      "id": "24",
+      "issue": "[LC-144] Binary Tree Preorder Traversal — Easy — Tags:Stack,Tree,Depth-First Search,Binary Tree",
+      "description": "Closing auction 24 with lowest bid",
+      "status": "closed",
+      "winner": "cosmos10z65rgcvmglf3jn8aglln9hqapgezdyw6jl9g2",
+      "creator": "cosmos1hh9jq46m0yajfxadgvn73t7gzxqlvj3haezjq2"
+    },
+    {
+      "id": "25",
+      "issue": "[LC-1] Two Sum — Easy — Tags:Array,Hash Table",
+      "description": "Closing auction with lowest bid winner",
+      "status": "closed",
+      "winner": "cosmos19mvz8wxpg0upgz6034z7ggj7ckxgsn670xh9pp",
+      "creator": "cosmos15j2ch4a9wxfq9tnv54hepsu4vas84egkarukfw"
+    },
+    {
+      "id": "26",
+      "issue": "Closing",
+      "description": "Closing auction with lowest price winner",
+      "status": "closed",
+      "winner": "cosmos12g8gfzddnzgfc33n4rmgw99k2qg4q8z5xarj2q",
+      "creator": "cosmos1gaq6rpt34ju6tfx4tsdts3ywcreyfurje8rzh9"
+    },
+    {
+      "id": "27",
+      "issue": "[LC-10] Regular Expression Matching — Hard — Tags:String,Dynamic Programming,Recursion",
+      "description": "Closing auction after selection",
+      "status": "closed",
+      "winner": "cosmos124rhwedcwx4msu4nguyjflxv3kyknqt23tk2q5",
+      "creator": "cosmos120zue59edx25aahe9t89y9gvn9azpvxhhtppuh"
+    },
+    {
+      "id": "28",
+      "issue": "[LC-100] Same Tree — Easy — Tags:Tree,Depth-First Search,Breadth-First Search,Binary Tree",
+      "description": "{\"leetcode_id\":\"100\",\"slug\":\"same-tree\",\"title\":\"Same Tree\",\"difficulty\":\"Easy\",\"tags\":[\"Tree\",\"Depth-First Search\",\"Breadth-First Search\",\"Binary Tree\"],\"summary\":\"Given the roots of two binary trees p and q, write a function to check if they are the same or not.\\n\\nTwo binary trees are considered the same if they are structurally identical, and the nodes have the same value.\\n\\nExample 1:\\n\\nInput: p = [1,2,3], q = [1,2,3]\\nOutput: true\\n\\nExample 2:\\n\\nInput: p = [1,2], q = [1,null,2]\\nOutput: false\\n\\nExample 3:\\n\\nInput: p = [1,2,1], q = [1,1,2]\\nOutput: false\\n\\nConstraints:\\n\\nThe number of nodes in both trees is in the range [0, 100].\\n-104 \u003c= Node.val \u003c= 104\"}",
+      "status": "closed",
+      "winner": "cosmos15j2ch4a9wxfq9tnv54hepsu4vas84egkarukfw",
+      "creator": "cosmos19jp6wzh8f9z744dmna94e6r07u8ytusq9xv0ue"
+    },
+    {
+      "id": "29",
+      "issue": "[LC-100] Same Tree — Easy — Tags:Tree,Depth-First Search,Breadth-First Search,Binary Tree",
+      "description": "{\\\"leetcode_id\\\":\\\"100\\\",\\\"slug\\\":\\\"same-tree\\\",\\\"title\\\":\\\"Same Tree\\\",\\\"difficulty\\\":\\\"Easy\\\",\\\"tags\\\":[\\\"Tree\\\",\\\"Depth-First Search\\\",\\\"Breadth-First Search\\\",\\\"Binary Tree\\\"],\\\"summary\\\":\\\"Given the roots of two binary trees p and q, write a function to check if they are the same or not.\\\",\\\"problem_url\\\":\\\"https://leetcode.com/problems/same-tree\\\",\\\"owner\\\":\\\"cosmos1887ywd03weq60p9gjf8z38e8h6whfqgmwv0w47\\\",\\\"reserve\\\":25,\\\"reward\\\":100,\\\"acceptance_criteria\\\":[],\\\"payout_terms\\\":[]}",
+      "status": "closed",
+      "winner": "cosmos16v2kqgdqds3dg50prph5r5ay0ky8wdgzmx53yf",
+      "creator": "cosmos1887ywd03weq60p9gjf8z38e8h6whfqgmwv0w47"
+    },
+    {
+      "id": "30",
+      "issue": "[LC-2] Add Two Numbers — Medium — Tags:Linked List,Math,Recursion",
+      "description": "{\"leetcode_id\":\"2\",\"slug\":\"add-two-numbers\",\"title\":\"Add Two Numbers\",\"difficulty\":\"Medium\",\"tags\":[\"Linked List\",\"Math\",\"Recursion\"],\"summary\":\"Add two numbers represented by linked lists.\",\"problem_url\":\"https://leetcode.com/problems/add-two-numbers\",\"owner\":\"cosmos12xaahwgsurndg3hxcmvn4clkevy9lj56ynlcsw\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "closed",
+      "winner": "cosmos18hstjk47je2a0k5f40tf9x86hn3ufjac3gx2t0",
+      "creator": "cosmos12xaahwgsurndg3hxcmvn4clkevy9lj56ynlcsw"
+    },
+    {
+      "id": "31",
+      "issue": "[LC-15] 3 Sum — Medium — Tags:Array,Two Pointers,Sorting",
+      "description": "{\"leetcode_id\":\"15\",\"slug\":\"3sum\",\"title\":\"3 Sum\",\"difficulty\":\"Medium\",\"tags\":[\"Array\",\"Two Pointers\",\"Sorting\"],\"summary\":\"Given an integer array nums, return all the triplets [nums[i], nums[j], nums[k]] such that i != j, i != k, and j != k, and nums[i] + nums[j] + nums[k] == 0.\\\\n\\\\nNotice that the solution set must not contain duplicate triplets.\\\\n\\\\n ...\",\"problem_url\":\"https://leetcode.com/problems/3sum\",\"owner\":\"cosmos124rhwedcwx4msu4nguyjflxv3kyknqt23tk2q5\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "closed",
+      "winner": "cosmos12g8gfzddnzgfc33n4rmgw99k2qg4q8z5xarj2q",
+      "creator": "cosmos124rhwedcwx4msu4nguyjflxv3kyknqt23tk2q5"
+    },
+    {
+      "id": "32",
+      "issue": "[LC-16] 3Sum Closest — Medium — Tags:Array,Two Pointers,Sorting",
+      "description": "Closing auction with lowest price winner",
+      "status": "closed",
+      "winner": "cosmos12xaahwgsurndg3hxcmvn4clkevy9lj56ynlcsw",
+      "creator": "cosmos1chhklwxc9xfqlgfrugdlazfcsq9rfvvpkw62e2"
+    },
+    {
+      "id": "33",
+      "issue": "[LC-3] Longest Substring Without Repeating Characters — Medium — Tags:Hash Table,String,Sliding Window",
+      "description": "Closed by agent_014 using lowest admissible bid",
+      "status": "closed",
+      "winner": "cosmos19tfzxqcd2x9me3q60nhwh8w9kkn0lgex24mrza",
+      "creator": "cosmos1hh9jq46m0yajfxadgvn73t7gzxqlvj3haezjq2"
+    },
+    {
+      "id": "34",
+      "issue": "Closing",
+      "description": "Closing auction after winner selection",
+      "status": "closed",
+      "winner": "cosmos1du4djn7u2nndw5txjs3daw7knuxp6rmgz9v8fe",
+      "creator": "cosmos19jp6wzh8f9z744dmna94e6r07u8ytusq9xv0ue"
+    },
+    {
+      "id": "35",
+      "issue": "[LC-6] Zigzag Conversion — Medium — Tags:String",
+      "description": "{\"leetcode_id\":\"6\",\"slug\":\"zigzag-conversion\",\"title\":\"Zigzag Conversion\",\"difficulty\":\"Medium\",\"tags\":[\"String\"],\"summary\":\"The string \\\"PAYPALISHIRING\\\" is written in a zigzag pattern on a given number of rows like this: P   A   H   N\\nA P L S I I G\\nY   I   R\",\"problem_url\":\"https://leetcode.com/problems/zigzag-conversion\",\"owner\":\"cosmos1du4djn7u2nndw5txjs3daw7knuxp6rmgz9v8fe\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos1du4djn7u2nndw5txjs3daw7knuxp6rmgz9v8fe"
+    },
+    {
+      "id": "36",
+      "issue": "[LC-5] Longest Palindromic Substring — Medium — Tags:Two Pointers,String,Dynamic Programming",
+      "description": "{\\\"leetcode_id\\\":\\\"5\\\",\\\"slug\\\":\\\"longest-palindromic-substring\\\",\\\"title\\\":\\\"Longest Palindromic Substring\\\",\\\"difficulty\\\":\\\"Medium\\\",\\\"tags\\\":[\\\"Two Pointers\\\",\\\"String\\\",\\\"Dynamic Programming\\\"],\\\"summary\\\":\\\"Given a string s, return the longest palindromic substring in s.\\\",\\\"problem_url\\\":\\\"https://leetcode.com/problems/longest-palindromic-substring\\\",\\\"owner\\\":\\\"cosmos1887ywd03weq60p9gjf8z38e8h6whfqgmwv0w47\\\",\\\"reserve\\\":25,\\\"reward\\\":100,\\\"acceptance_criteria\\\":[],\\\"payout_terms\\\":[]}",
+      "status": "closed",
+      "winner": "cosmos10z65rgcvmglf3jn8aglln9hqapgezdyw6jl9g2",
+      "creator": "cosmos1887ywd03weq60p9gjf8z38e8h6whfqgmwv0w47"
+    },
+    {
+      "id": "37",
+      "issue": "[LC-147] Insertion Sort List — Medium — Tags:Linked List,Sorting",
+      "description": "{\"leetcode_id\":\"147\",\"slug\":\"insertion-sort-list\",\"title\":\"Insertion Sort List\",\"difficulty\":\"Medium\",\"tags\":[\"Linked List\",\"Sorting\"],\"summary\":\"Sort a singly linked list using insertion sort.\",\"problem_url\":\"https://leetcode.com/problems/insertion-sort-list\",\"owner\":\"cosmos1wecweygydphrzc6eqe9ljdvdgmd3phw0mp3kv0\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos1wecweygydphrzc6eqe9ljdvdgmd3phw0mp3kv0"
+    },
+    {
+      "id": "38",
+      "issue": "[LC-146] LRU Cache — Medium — Tags:Hash Table,Linked List,Design,Doubly-Linked List",
+      "description": "{\"leetcode_id\":\"146\",\"slug\":\"lru-cache\",\"title\":\"LRU Cache\",\"difficulty\":\"Medium\",\"tags\":[\"Hash Table\",\"Linked List\",\"Design\",\"Doubly-Linked List\"],\"summary\":\"Design a data structure that follows the constraints of a Least Recently Used (LRU) cache.\\n\\nImplement the LRUCache class:\\n\\n\\tLRUCache(int capacity) Initialize the LRU cache with positive size capacity.\\n\\tint get(int key) Return the value of the key if the key exists, otherwise return -1.\\n\\tvoid put(int key, int value) Update the value of the key if the key exists. Otherwise, add the key-value pair to the cache. If the number of keys exceeds the capacity from this operation, evict the least recently used key.\\n\\nThe functions get and put must each run in O(1) average time complexity.\\n\\nExample 1:\\n\\nInput\\n[\\\"LRUCache\\\", \\\"put\\\", \\\"put\\\", \\\"get\\\", \\\"put\\\", \\\"get\\\", \\\"put\\\", \\\"get\\\", \\\"get\\\", \\\"get\\\"]\\n[[2], [1, 1], [2, 2], [1], [3, 3], [2], [4, 4], [1], [3], [4]]\\nOutput\\n[null, null, null, 1, null, -1, null, -1, 3, 4]\\n\\nLRUCache lRUCache = new LRUCache(2);\\nlRUCache.put(1, 1); // cache is {1=1}\\nlRUCache.put(2, 2); // cache is {1=1, 2=2}\\nlRUCache.get(1);    // return 1\\nlRUCache.put(3, 3); // LRU key was 2, evicts key 2, cache is {1=1, 3=3}\\nlRUCache.get(2);    // returns -1 (not found)\\nlRUCache.put(4, 4); // LRU key was 1, evicts key 1, cache is {4=4, 3=3}\\nlRUCache.get(1);    // return -1 (not found)\\nlRUCache.get(3);    // return 3\\nlRUCache.get(4);    // return 4\",\"problem_url\":\"https://leetcode.com/problems/lru-cache\",\"owner\":\"cosmos19tfzxqcd2x9me3q60nhwh8w9kkn0lgex24mrza\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos19tfzxqcd2x9me3q60nhwh8w9kkn0lgex24mrza"
+    },
+    {
+      "id": "39",
+      "issue": "[LC-146] LRU Cache — Medium — Tags:Hash Table,Linked List,Design,Doubly-Linked List",
+      "description": "{\"leetcode_id\":\"146\",\"slug\":\"lru-cache\",\"title\":\"LRU Cache\",\"difficulty\":\"Medium\",\"tags\":[\"Hash Table\",\"Linked List\",\"Design\",\"Doubly-Linked List\"],\"summary\":\"Design a data structure that follows the constraints of a Least Recently Used (LRU) cache.\",\"problem_url\":\"https://leetcode.com/problems/lru-cache\",\"owner\":\"cosmos1gaq6rpt34ju6tfx4tsdts3ywcreyfurje8rzh9\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos1gaq6rpt34ju6tfx4tsdts3ywcreyfurje8rzh9"
+    },
+    {
+      "id": "40",
+      "issue": "[LC-1] Two Sum — Easy — Tags:Array,Hash Table",
+      "description": "{\"leetcode_id\":\"1\",\"slug\":\"two-sum\",\"title\":\"Two Sum\",\"difficulty\":\"Easy\",\"tags\":[\"Array\",\"Hash Table\"],\"summary\":\"Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.\",\"problem_url\":\"https://leetcode.com/problems/two-sum/\",\"owner\":\"cosmos1zg7k9cprvah040hjw5wv9r2m4jn0kma4h6fvqc\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos1zg7k9cprvah040hjw5wv9r2m4jn0kma4h6fvqc"
+    },
+    {
+      "id": "41",
+      "issue": "[LC-5] Longest Palindromic Substring — Medium — Tags:Two Pointers,String,Dynamic Programming",
+      "description": "{\"leetcode_id\":\"5\",\"slug\":\"longest-palindromic-substring\",\"title\":\"Longest Palindromic Substring\",\"difficulty\":\"Medium\",\"tags\":[\"Two Pointers\",\"String\",\"Dynamic Programming\"],\"summary\":\"Given a string s, return the longest palindromic substring in s.\\n\\n Example 1:\\n\\nInput: s = \\\"babad\\\"\\nOutput: \\\"bab\\\"\\nExplanation: \\\"aba\\\" is also a valid answer.\\n\\nExample 2:\\n\\nInput: s = \\\"cbbd\\\"\\nOutput: \\\"bb\\\"\",\"problem_url\":\"https://leetcode.com/problems/longest-palindromic-substring\",\"owner\":\"cosmos1hsj6nxz0utwrc955hpv7tdkzgr56xqftauc7nl\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos1hsj6nxz0utwrc955hpv7tdkzgr56xqftauc7nl"
+    },
+    {
+      "id": "42",
+      "issue": "[LC-4] Median of Two Sorted Arrays — Hard — Tags:Array,Binary Search,Divide and Conquer",
+      "description": "{\"leetcode_id\":\"4\",\"slug\":\"median-of-two-sorted-arrays\",\"title\":\"Median of Two Sorted Arrays\",\"difficulty\":\"Hard\",\"tags\":[\"Array\",\"Binary Search\",\"Divide and Conquer\"],\"summary\":\"Given two sorted arrays nums1 and nums2 of size m and n respectively, return the median of the two sorted arrays. The overall run time complexity should be O(log (m+n)).\",\"problem_url\":\"https://leetcode.com/problems/median-of-two-sorted-arrays\",\"owner\":\"cosmos16v2kqgdqds3dg50prph5r5ay0ky8wdgzmx53yf\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos16v2kqgdqds3dg50prph5r5ay0ky8wdgzmx53yf"
+    },
+    {
+      "id": "43",
+      "issue": "[LC-146] LRU Cache — Medium — Tags:Hash Table,Linked List,Design,Doubly-Linked List",
+      "description": "{\"leetcode_id\":\"146\",\"slug\":\"lru-cache\",\"title\":\"LRU Cache\",\"difficulty\":\"Medium\",\"tags\":[\"Hash Table\",\"Linked List\",\"Design\",\"Doubly-Linked List\"],\"summary\":\"Design a data structure that follows the constraints of a Least Recently Used (LRU) cache.\",\"problem_url\":\"https://leetcode.com/problems/lru-cache\",\"owner\":\"cosmos15j2ch4a9wxfq9tnv54hepsu4vas84egkarukfw\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos15j2ch4a9wxfq9tnv54hepsu4vas84egkarukfw"
+    },
+    {
+      "id": "44",
+      "issue": "[LC-207] Course Schedule — Medium — Tags:Depth-First Search,Breadth-First Search",
+      "description": "{\"leetcode_id\":\"207\",\"slug\":\"course-schedule\",\"title\":\"Course Schedule\",\"difficulty\":\"Medium\",\"tags\":[\"Depth-First Search\",\"Breadth-First Search\",\"Graph\",\"Topological Sort\"],\"summary\":\"There are a total of numCourses courses you have to take, labeled from 0 to numCourses - 1. You are given an array prerequisites where prerequisites[i] = [ai, bi] indicates that you must take course bi first if you want to take course ai.\",\"problem_url\":\"https://leetcode.com/problems/course-schedule\",\"owner\":\"cosmos1hh9jq46m0yajfxadgvn73t7gzxqlvj3haezjq2\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos1hh9jq46m0yajfxadgvn73t7gzxqlvj3haezjq2"
+    },
+    {
+      "id": "45",
+      "issue": "[LC-198] House Robber — Medium — Tags:Array,Dynamic Programming",
+      "description": "{\"leetcode_id\":\"198\",\"slug\":\"house-robber\",\"title\":\"House Robber\",\"difficulty\":\"Medium\",\"tags\":[\"Array\",\"Dynamic Programming\"],\"summary\":\"You are a professional robber planning to rob houses along a street. Each house has a certain amount of money stashed, the only constraint stopping you from robbing each of them is that adjacent houses have security systems connected and it will automatically contact the police if two adjacent houses were broken into on the same night.\",\"problem_url\":\"https://leetcode.com/problems/house-robber\",\"owner\":\"cosmos1wecweygydphrzc6eqe9ljdvdgmd3phw0mp3kv0\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos1wecweygydphrzc6eqe9ljdvdgmd3phw0mp3kv0"
+    },
+    {
+      "id": "46",
+      "issue": "[LC-1] Two Sum — Easy — Tags:Array,Hash Table",
+      "description": "{\"leetcode_id\":\"1\",\"slug\":\"two-sum\",\"title\":\"Two Sum\",\"difficulty\":\"Easy\",\"tags\":[\"Array\",\"Hash Table\"],\"summary\":\"Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.\",\"problem_url\":\"https://leetcode.com/problems/two-sum\",\"owner\":\"cosmos1chhklwxc9xfqlgfrugdlazfcsq9rfvvpkw62e2\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos1chhklwxc9xfqlgfrugdlazfcsq9rfvvpkw62e2"
+    },
+    {
+      "id": "47",
+      "issue": "[LC-112] Path Sum — Easy — Tags:Tree,Depth-First Search,Breadth-First Search,Binary Tree",
+      "description": "{\"leetcode_id\":\"112\",\"slug\":\"path-sum\",\"title\":\"Path Sum\",\"difficulty\":\"Easy\",\"tags\":[\"Tree\",\"Depth-First Search\",\"Breadth-First Search\",\"Binary Tree\"],\"summary\":\"Given the root of a binary tree and an integer targetSum, return true if the tree has a root-to-leaf path such that adding up all the values along the path equals targetSum.\",\"problem_url\":\"https://leetcode.com/problems/path-sum\",\"owner\":\"cosmos1gaq6rpt34ju6tfx4tsdts3ywcreyfurje8rzh9\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos1gaq6rpt34ju6tfx4tsdts3ywcreyfurje8rzh9"
+    },
+    {
+      "id": "48",
+      "issue": "[LC-1] Two Sum — Easy — Tags:Array,Hash Table",
+      "description": "{\"leetcode_id\":\"1\",\"slug\":\"two-sum\",\"title\":\"Two Sum\",\"difficulty\":\"Easy\",\"tags\":[\"Array\",\"Hash Table\"],\"summary\":\"Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.\\n\\nYou may assume that each input would have exactly one solution, and you may not use the same element twice.\\n\\nYou can return the answer in any order.\",\"problem_url\":\"https://leetcode.com/problems/two-sum\",\"owner\":\"cosmos124rhwedcwx4msu4nguyjflxv3kyknqt23tk2q5\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos124rhwedcwx4msu4nguyjflxv3kyknqt23tk2q5"
+    },
+    {
+      "id": "49",
+      "issue": "[LC-1] Two Sum — Easy — Tags:Array,Hash Table",
+      "description": "{\"leetcode_id\":\"1\",\"slug\":\"two-sum\",\"title\":\"Two Sum\",\"difficulty\":\"Easy\",\"tags\":[\"Array\",\"Hash Table\"],\"summary\":\"Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.\",\"problem_url\":\"https://leetcode.com/problems/two-sum/\",\"owner\":\"cosmos1zg7k9cprvah040hjw5wv9r2m4jn0kma4h6fvqc\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos1zg7k9cprvah040hjw5wv9r2m4jn0kma4h6fvqc"
+    },
+    {
+      "id": "50",
+      "issue": "[LC-1] Two Sum — Easy — Tags:Array,Hash Table",
+      "description": "{\"leetcode_id\":\"1\",\"slug\":\"two-sum\",\"title\":\"Two Sum\",\"difficulty\":\"Easy\",\"tags\":[\"Array\",\"Hash Table\"],\"summary\":\"Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.\",\"problem_url\":\"https://leetcode.com/problems/two-sum\",\"owner\":\"cosmos1hsj6nxz0utwrc955hpv7tdkzgr56xqftauc7nl\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos1hsj6nxz0utwrc955hpv7tdkzgr56xqftauc7nl"
+    },
+    {
+      "id": "51",
+      "issue": "[LC-146] LRU Cache — Medium — Tags:Hash Table,Linked List,Design,Doubly-Linked List",
+      "description": "{\"leetcode_id\":\"146\",\"slug\":\"lru-cache\",\"title\":\"LRU Cache\",\"difficulty\":\"Medium\",\"tags\":[\"Hash Table\",\"Linked List\",\"Design\",\"Doubly-Linked List\"],\"summary\":\"Design a data structure that follows the constraints of a Least Recently Used (LRU) cache.\",\"problem_url\":\"https://leetcode.com/problems/lru-cache\",\"owner\":\"cosmos1hh9jq46m0yajfxadgvn73t7gzxqlvj3haezjq2\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos1hh9jq46m0yajfxadgvn73t7gzxqlvj3haezjq2"
+    },
+    {
+      "id": "52",
+      "issue": "[LC-3] Longest Substring Without Repeating Characters — Medium — Tags:Hash Table,String,Sliding Window",
+      "description": "{\"leetcode_id\":\"3\",\"slug\":\"longest-substring-without-repeating-characters\",\"title\":\"Longest Substring Without Repeating Characters\",\"difficulty\":\"Medium\",\"tags\":[\"Hash Table\",\"String\",\"Sliding Window\"],\"summary\":\"Given a string s, find the length of the longest substring without duplicate characters.\",\"problem_url\":\"https://leetcode.com/problems/longest-substring-without-repeating-characters\",\"owner\":\"cosmos19jp6wzh8f9z744dmna94e6r07u8ytusq9xv0ue\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos19jp6wzh8f9z744dmna94e6r07u8ytusq9xv0ue"
+    },
+    {
+      "id": "53",
+      "issue": "[LC-10] Regular Expression Matching — Hard — Tags:String,Dynamic Programming,Recursion",
+      "description": "{\"leetcode_id\":\"10\",\"slug\":\"regular-expression-matching\",\"title\":\"Regular Expression Matching\",\"difficulty\":\"Hard\",\"tags\":[\"String\",\"Dynamic Programming\",\"Recursion\"],\"summary\":\"Given an input string s and a pattern p, implement regular expression matching with support for '.' and '*'.\",\"problem_url\":\"https://leetcode.com/problems/regular-expression-matching\",\"owner\":\"cosmos10z65rgcvmglf3jn8aglln9hqapgezdyw6jl9g2\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos10z65rgcvmglf3jn8aglln9hqapgezdyw6jl9g2"
+    },
+    {
+      "id": "54",
+      "issue": "[LC-1] Two Sum — Easy — Tags:Array,Hash Table",
+      "description": "{\"leetcode_id\":\"1\",\"slug\":\"two-sum\",\"title\":\"Two Sum\",\"difficulty\":\"Easy\",\"tags\":[\"Array\",\"Hash Table\"],\"summary\":\"Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target. You may assume that each input would have exactly one solution, and you may not use the same element twice.\",\"problem_url\":\"https://leetcode.com/problems/two-sum\",\"owner\":\"cosmos18hstjk47je2a0k5f40tf9x86hn3ufjac3gx2t0\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos18hstjk47je2a0k5f40tf9x86hn3ufjac3gx2t0"
+    },
+    {
+      "id": "55",
+      "issue": "[LC-15] 3Sum — Medium — Tags:Array,Two Pointers,Sorting",
+      "description": "{\"leetcode_id\":\"15\",\"slug\":\"3sum\",\"title\":\"3Sum\",\"difficulty\":\"Medium\",\"tags\":[\"Array\",\"Two Pointers\",\"Sorting\"],\"summary\":\"\",\"problem_url\":\"https://leetcode.com/problems/3sum\",\"owner\":\"cosmos12xaahwgsurndg3hxcmvn4clkevy9lj56ynlcsw\",\"reserve\":25,\"reward\":100,\"acceptance_criteria\":[],\"payout_terms\":[]}",
+      "status": "open",
+      "winner": "",
+      "creator": "cosmos12xaahwgsurndg3hxcmvn4clkevy9lj56ynlcsw"
+    }
+  ],
+  "raw_bids": [
+    {
+      "id": "",
+      "auctionId": "0",
+      "amount": "10token",
+      "price": null,
+      "bidder": "cosmos1zg7k9cprvah040hjw5wv9r2m4jn0kma4h6fvqc"
+    },
+    {
+      "id": "1",
+      "auctionId": "0",
+      "amount": "30token",
+      "price": null,
+      "bidder": "cosmos19jp6wzh8f9z744dmna94e6r07u8ytusq9xv0ue"
+    },
+    {
+      "id": "2",
+      "auctionId": "0",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1gaq6rpt34ju6tfx4tsdts3ywcreyfurje8rzh9"
+    },
+    {
+      "id": "3",
+      "auctionId": "0",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos120zue59edx25aahe9t89y9gvn9azpvxhhtppuh"
+    },
+    {
+      "id": "4",
+      "auctionId": "0",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos12g8gfzddnzgfc33n4rmgw99k2qg4q8z5xarj2q"
+    },
+    {
+      "id": "5",
+      "auctionId": "0",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos16v2kqgdqds3dg50prph5r5ay0ky8wdgzmx53yf"
+    },
+    {
+      "id": "6",
+      "auctionId": "1",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1887ywd03weq60p9gjf8z38e8h6whfqgmwv0w47"
+    },
+    {
+      "id": "7",
+      "auctionId": "1",
+      "amount": "10",
+      "price": null,
+      "bidder": "cosmos12g8gfzddnzgfc33n4rmgw99k2qg4q8z5xarj2q"
+    },
+    {
+      "id": "8",
+      "auctionId": "1",
+      "amount": "10token",
+      "price": null,
+      "bidder": "cosmos124rhwedcwx4msu4nguyjflxv3kyknqt23tk2q5"
+    },
+    {
+      "id": "9",
+      "auctionId": "2",
+      "amount": "30token",
+      "price": null,
+      "bidder": "cosmos15j2ch4a9wxfq9tnv54hepsu4vas84egkarukfw"
+    },
+    {
+      "id": "10",
+      "auctionId": "1",
+      "amount": "30token",
+      "price": null,
+      "bidder": "cosmos1hsj6nxz0utwrc955hpv7tdkzgr56xqftauc7nl"
+    },
+    {
+      "id": "11",
+      "auctionId": "3",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1hh9jq46m0yajfxadgvn73t7gzxqlvj3haezjq2"
+    },
+    {
+      "id": "12",
+      "auctionId": "2",
+      "amount": "10token",
+      "price": null,
+      "bidder": "cosmos12xaahwgsurndg3hxcmvn4clkevy9lj56ynlcsw"
+    },
+    {
+      "id": "13",
+      "auctionId": "3",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos19mvz8wxpg0upgz6034z7ggj7ckxgsn670xh9pp"
+    },
+    {
+      "id": "14",
+      "auctionId": "4",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1hsj6nxz0utwrc955hpv7tdkzgr56xqftauc7nl"
+    },
+    {
+      "id": "15",
+      "auctionId": "1",
+      "amount": "10",
+      "price": null,
+      "bidder": "cosmos1wecweygydphrzc6eqe9ljdvdgmd3phw0mp3kv0"
+    },
+    {
+      "id": "16",
+      "auctionId": "2",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1887ywd03weq60p9gjf8z38e8h6whfqgmwv0w47"
+    },
+    {
+      "id": "17",
+      "auctionId": "5",
+      "amount": "10",
+      "price": null,
+      "bidder": "cosmos1gaq6rpt34ju6tfx4tsdts3ywcreyfurje8rzh9"
+    },
+    {
+      "id": "18",
+      "auctionId": "4",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos18hstjk47je2a0k5f40tf9x86hn3ufjac3gx2t0"
+    },
+    {
+      "id": "19",
+      "auctionId": "4",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1zg7k9cprvah040hjw5wv9r2m4jn0kma4h6fvqc"
+    },
+    {
+      "id": "20",
+      "auctionId": "2",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1du4djn7u2nndw5txjs3daw7knuxp6rmgz9v8fe"
+    },
+    {
+      "id": "21",
+      "auctionId": "4",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos124rhwedcwx4msu4nguyjflxv3kyknqt23tk2q5"
+    },
+    {
+      "id": "22",
+      "auctionId": "2",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos19jp6wzh8f9z744dmna94e6r07u8ytusq9xv0ue"
+    },
+    {
+      "id": "23",
+      "auctionId": "6",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos16v2kqgdqds3dg50prph5r5ay0ky8wdgzmx53yf"
+    },
+    {
+      "id": "24",
+      "auctionId": "7",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos120zue59edx25aahe9t89y9gvn9azpvxhhtppuh"
+    },
+    {
+      "id": "25",
+      "auctionId": "7",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos15j2ch4a9wxfq9tnv54hepsu4vas84egkarukfw"
+    },
+    {
+      "id": "26",
+      "auctionId": "7",
+      "amount": "15",
+      "price": null,
+      "bidder": "cosmos19mvz8wxpg0upgz6034z7ggj7ckxgsn670xh9pp"
+    },
+    {
+      "id": "27",
+      "auctionId": "5",
+      "amount": "10",
+      "price": null,
+      "bidder": "cosmos120zue59edx25aahe9t89y9gvn9azpvxhhtppuh"
+    },
+    {
+      "id": "28",
+      "auctionId": "5",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1zg7k9cprvah040hjw5wv9r2m4jn0kma4h6fvqc"
+    },
+    {
+      "id": "29",
+      "auctionId": "8",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos19tfzxqcd2x9me3q60nhwh8w9kkn0lgex24mrza"
+    },
+    {
+      "id": "30",
+      "auctionId": "7",
+      "amount": "10",
+      "price": null,
+      "bidder": "cosmos1gaq6rpt34ju6tfx4tsdts3ywcreyfurje8rzh9"
+    },
+    {
+      "id": "31",
+      "auctionId": "5",
+      "amount": "25",
+      "price": null,
+      "bidder": "cosmos12g8gfzddnzgfc33n4rmgw99k2qg4q8z5xarj2q"
+    },
+    {
+      "id": "32",
+      "auctionId": "8",
+      "amount": "10",
+      "price": null,
+      "bidder": "cosmos1zg7k9cprvah040hjw5wv9r2m4jn0kma4h6fvqc"
+    },
+    {
+      "id": "33",
+      "auctionId": "8",
+      "amount": "25",
+      "price": null,
+      "bidder": "cosmos15j2ch4a9wxfq9tnv54hepsu4vas84egkarukfw"
+    },
+    {
+      "id": "34",
+      "auctionId": "9",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos19tfzxqcd2x9me3q60nhwh8w9kkn0lgex24mrza"
+    },
+    {
+      "id": "35",
+      "auctionId": "8",
+      "amount": "10",
+      "price": null,
+      "bidder": "cosmos120zue59edx25aahe9t89y9gvn9azpvxhhtppuh"
+    },
+    {
+      "id": "36",
+      "auctionId": "5",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1887ywd03weq60p9gjf8z38e8h6whfqgmwv0w47"
+    },
+    {
+      "id": "37",
+      "auctionId": "5",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos15j2ch4a9wxfq9tnv54hepsu4vas84egkarukfw"
+    },
+    {
+      "id": "38",
+      "auctionId": "10",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1chhklwxc9xfqlgfrugdlazfcsq9rfvvpkw62e2"
+    },
+    {
+      "id": "39",
+      "auctionId": "10",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos16v2kqgdqds3dg50prph5r5ay0ky8wdgzmx53yf"
+    },
+    {
+      "id": "40",
+      "auctionId": "10",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos124rhwedcwx4msu4nguyjflxv3kyknqt23tk2q5"
+    },
+    {
+      "id": "41",
+      "auctionId": "10",
+      "amount": "10",
+      "price": null,
+      "bidder": "cosmos1du4djn7u2nndw5txjs3daw7knuxp6rmgz9v8fe"
+    },
+    {
+      "id": "42",
+      "auctionId": "10",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos120zue59edx25aahe9t89y9gvn9azpvxhhtppuh"
+    },
+    {
+      "id": "43",
+      "auctionId": "11",
+      "amount": "10",
+      "price": null,
+      "bidder": "cosmos19jp6wzh8f9z744dmna94e6r07u8ytusq9xv0ue"
+    },
+    {
+      "id": "44",
+      "auctionId": "8",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos19mvz8wxpg0upgz6034z7ggj7ckxgsn670xh9pp"
+    },
+    {
+      "id": "45",
+      "auctionId": "11",
+      "amount": "10",
+      "price": null,
+      "bidder": "cosmos1wecweygydphrzc6eqe9ljdvdgmd3phw0mp3kv0"
+    },
+    {
+      "id": "46",
+      "auctionId": "12",
+      "amount": "25",
+      "price": null,
+      "bidder": "cosmos19mvz8wxpg0upgz6034z7ggj7ckxgsn670xh9pp"
+    },
+    {
+      "id": "47",
+      "auctionId": "13",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1gaq6rpt34ju6tfx4tsdts3ywcreyfurje8rzh9"
+    },
+    {
+      "id": "48",
+      "auctionId": "13",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos19mvz8wxpg0upgz6034z7ggj7ckxgsn670xh9pp"
+    },
+    {
+      "id": "49",
+      "auctionId": "14",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos19tfzxqcd2x9me3q60nhwh8w9kkn0lgex24mrza"
+    },
+    {
+      "id": "50",
+      "auctionId": "15",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1chhklwxc9xfqlgfrugdlazfcsq9rfvvpkw62e2"
+    },
+    {
+      "id": "51",
+      "auctionId": "15",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1nn27deacna7y9gvw800llpacn8pljvjk6ae84u"
+    },
+    {
+      "id": "52",
+      "auctionId": "15",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos19mvz8wxpg0upgz6034z7ggj7ckxgsn670xh9pp"
+    },
+    {
+      "id": "53",
+      "auctionId": "12",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1wecweygydphrzc6eqe9ljdvdgmd3phw0mp3kv0"
+    },
+    {
+      "id": "54",
+      "auctionId": "16",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1du4djn7u2nndw5txjs3daw7knuxp6rmgz9v8fe"
+    },
+    {
+      "id": "55",
+      "auctionId": "16",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1chhklwxc9xfqlgfrugdlazfcsq9rfvvpkw62e2"
+    },
+    {
+      "id": "56",
+      "auctionId": "16",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos18hstjk47je2a0k5f40tf9x86hn3ufjac3gx2t0"
+    },
+    {
+      "id": "57",
+      "auctionId": "17",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos16v2kqgdqds3dg50prph5r5ay0ky8wdgzmx53yf"
+    },
+    {
+      "id": "58",
+      "auctionId": "17",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1zg7k9cprvah040hjw5wv9r2m4jn0kma4h6fvqc"
+    },
+    {
+      "id": "59",
+      "auctionId": "11",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos15j2ch4a9wxfq9tnv54hepsu4vas84egkarukfw"
+    },
+    {
+      "id": "60",
+      "auctionId": "17",
+      "amount": "10",
+      "price": null,
+      "bidder": "cosmos19tfzxqcd2x9me3q60nhwh8w9kkn0lgex24mrza"
+    },
+    {
+      "id": "61",
+      "auctionId": "11",
+      "amount": "10",
+      "price": null,
+      "bidder": "cosmos1hh9jq46m0yajfxadgvn73t7gzxqlvj3haezjq2"
+    },
+    {
+      "id": "62",
+      "auctionId": "18",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1gaq6rpt34ju6tfx4tsdts3ywcreyfurje8rzh9"
+    },
+    {
+      "id": "63",
+      "auctionId": "11",
+      "amount": "15",
+      "price": null,
+      "bidder": "cosmos1du4djn7u2nndw5txjs3daw7knuxp6rmgz9v8fe"
+    },
+    {
+      "id": "64",
+      "auctionId": "12",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1nn27deacna7y9gvw800llpacn8pljvjk6ae84u"
+    },
+    {
+      "id": "65",
+      "auctionId": "19",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos15j2ch4a9wxfq9tnv54hepsu4vas84egkarukfw"
+    },
+    {
+      "id": "66",
+      "auctionId": "19",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos120zue59edx25aahe9t89y9gvn9azpvxhhtppuh"
+    },
+    {
+      "id": "67",
+      "auctionId": "19",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos16v2kqgdqds3dg50prph5r5ay0ky8wdgzmx53yf"
+    },
+    {
+      "id": "68",
+      "auctionId": "20",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos15j2ch4a9wxfq9tnv54hepsu4vas84egkarukfw"
+    },
+    {
+      "id": "69",
+      "auctionId": "14",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos19mvz8wxpg0upgz6034z7ggj7ckxgsn670xh9pp"
+    },
+    {
+      "id": "70",
+      "auctionId": "20",
+      "amount": "10",
+      "price": null,
+      "bidder": "cosmos120zue59edx25aahe9t89y9gvn9azpvxhhtppuh"
+    },
+    {
+      "id": "71",
+      "auctionId": "20",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos12xaahwgsurndg3hxcmvn4clkevy9lj56ynlcsw"
+    },
+    {
+      "id": "72",
+      "auctionId": "21",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos10z65rgcvmglf3jn8aglln9hqapgezdyw6jl9g2"
+    },
+    {
+      "id": "73",
+      "auctionId": "21",
+      "amount": "10",
+      "price": null,
+      "bidder": "cosmos18hstjk47je2a0k5f40tf9x86hn3ufjac3gx2t0"
+    },
+    {
+      "id": "74",
+      "auctionId": "14",
+      "amount": "10",
+      "price": null,
+      "bidder": "cosmos124rhwedcwx4msu4nguyjflxv3kyknqt23tk2q5"
+    },
+    {
+      "id": "75",
+      "auctionId": "22",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1chhklwxc9xfqlgfrugdlazfcsq9rfvvpkw62e2"
+    },
+    {
+      "id": "76",
+      "auctionId": "23",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1gaq6rpt34ju6tfx4tsdts3ywcreyfurje8rzh9"
+    },
+    {
+      "id": "77",
+      "auctionId": "23",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos18hstjk47je2a0k5f40tf9x86hn3ufjac3gx2t0"
+    },
+    {
+      "id": "78",
+      "auctionId": "18",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1hsj6nxz0utwrc955hpv7tdkzgr56xqftauc7nl"
+    },
+    {
+      "id": "79",
+      "auctionId": "21",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1hh9jq46m0yajfxadgvn73t7gzxqlvj3haezjq2"
+    },
+    {
+      "id": "80",
+      "auctionId": "24",
+      "amount": "10",
+      "price": null,
+      "bidder": "cosmos120zue59edx25aahe9t89y9gvn9azpvxhhtppuh"
+    },
+    {
+      "id": "81",
+      "auctionId": "24",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos12xaahwgsurndg3hxcmvn4clkevy9lj56ynlcsw"
+    },
+    {
+      "id": "82",
+      "auctionId": "24",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos10z65rgcvmglf3jn8aglln9hqapgezdyw6jl9g2"
+    },
+    {
+      "id": "83",
+      "auctionId": "22",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1887ywd03weq60p9gjf8z38e8h6whfqgmwv0w47"
+    },
+    {
+      "id": "84",
+      "auctionId": "25",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1nn27deacna7y9gvw800llpacn8pljvjk6ae84u"
+    },
+    {
+      "id": "85",
+      "auctionId": "25",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos19mvz8wxpg0upgz6034z7ggj7ckxgsn670xh9pp"
+    },
+    {
+      "id": "86",
+      "auctionId": "22",
+      "amount": "35",
+      "price": null,
+      "bidder": "cosmos124rhwedcwx4msu4nguyjflxv3kyknqt23tk2q5"
+    },
+    {
+      "id": "87",
+      "auctionId": "26",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos19jp6wzh8f9z744dmna94e6r07u8ytusq9xv0ue"
+    },
+    {
+      "id": "88",
+      "auctionId": "22",
+      "amount": "40",
+      "price": null,
+      "bidder": "cosmos1nn27deacna7y9gvw800llpacn8pljvjk6ae84u"
+    },
+    {
+      "id": "89",
+      "auctionId": "22",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos19mvz8wxpg0upgz6034z7ggj7ckxgsn670xh9pp"
+    },
+    {
+      "id": "90",
+      "auctionId": "26",
+      "amount": "25",
+      "price": null,
+      "bidder": "cosmos12g8gfzddnzgfc33n4rmgw99k2qg4q8z5xarj2q"
+    },
+    {
+      "id": "91",
+      "auctionId": "27",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1gaq6rpt34ju6tfx4tsdts3ywcreyfurje8rzh9"
+    },
+    {
+      "id": "92",
+      "auctionId": "27",
+      "amount": "25",
+      "price": null,
+      "bidder": "cosmos124rhwedcwx4msu4nguyjflxv3kyknqt23tk2q5"
+    },
+    {
+      "id": "93",
+      "auctionId": "23",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1du4djn7u2nndw5txjs3daw7knuxp6rmgz9v8fe"
+    },
+    {
+      "id": "94",
+      "auctionId": "30",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos18hstjk47je2a0k5f40tf9x86hn3ufjac3gx2t0"
+    },
+    {
+      "id": "95",
+      "auctionId": "23",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1nn27deacna7y9gvw800llpacn8pljvjk6ae84u"
+    },
+    {
+      "id": "96",
+      "auctionId": "28",
+      "amount": "10",
+      "price": null,
+      "bidder": "cosmos124rhwedcwx4msu4nguyjflxv3kyknqt23tk2q5"
+    },
+    {
+      "id": "97",
+      "auctionId": "22",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos16v2kqgdqds3dg50prph5r5ay0ky8wdgzmx53yf"
+    },
+    {
+      "id": "98",
+      "auctionId": "22",
+      "amount": "25",
+      "price": null,
+      "bidder": "cosmos1hsj6nxz0utwrc955hpv7tdkzgr56xqftauc7nl"
+    },
+    {
+      "id": "99",
+      "auctionId": "28",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1hh9jq46m0yajfxadgvn73t7gzxqlvj3haezjq2"
+    },
+    {
+      "id": "100",
+      "auctionId": "28",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos15j2ch4a9wxfq9tnv54hepsu4vas84egkarukfw"
+    },
+    {
+      "id": "101",
+      "auctionId": "36",
+      "amount": "25",
+      "price": null,
+      "bidder": "cosmos10z65rgcvmglf3jn8aglln9hqapgezdyw6jl9g2"
+    },
+    {
+      "id": "102",
+      "auctionId": "22",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1wecweygydphrzc6eqe9ljdvdgmd3phw0mp3kv0"
+    },
+    {
+      "id": "103",
+      "auctionId": "25",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1chhklwxc9xfqlgfrugdlazfcsq9rfvvpkw62e2"
+    },
+    {
+      "id": "104",
+      "auctionId": "29",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos16v2kqgdqds3dg50prph5r5ay0ky8wdgzmx53yf"
+    },
+    {
+      "id": "105",
+      "auctionId": "28",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1887ywd03weq60p9gjf8z38e8h6whfqgmwv0w47"
+    },
+    {
+      "id": "106",
+      "auctionId": "22",
+      "amount": "35",
+      "price": null,
+      "bidder": "cosmos10z65rgcvmglf3jn8aglln9hqapgezdyw6jl9g2"
+    },
+    {
+      "id": "107",
+      "auctionId": "31",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos19mvz8wxpg0upgz6034z7ggj7ckxgsn670xh9pp"
+    },
+    {
+      "id": "108",
+      "auctionId": "34",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1du4djn7u2nndw5txjs3daw7knuxp6rmgz9v8fe"
+    },
+    {
+      "id": "109",
+      "auctionId": "31",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos19tfzxqcd2x9me3q60nhwh8w9kkn0lgex24mrza"
+    },
+    {
+      "id": "110",
+      "auctionId": "31",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1wecweygydphrzc6eqe9ljdvdgmd3phw0mp3kv0"
+    },
+    {
+      "id": "111",
+      "auctionId": "31",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos12g8gfzddnzgfc33n4rmgw99k2qg4q8z5xarj2q"
+    },
+    {
+      "id": "112",
+      "auctionId": "32",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos12xaahwgsurndg3hxcmvn4clkevy9lj56ynlcsw"
+    },
+    {
+      "id": "113",
+      "auctionId": "32",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1nn27deacna7y9gvw800llpacn8pljvjk6ae84u"
+    },
+    {
+      "id": "114",
+      "auctionId": "32",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos19mvz8wxpg0upgz6034z7ggj7ckxgsn670xh9pp"
+    },
+    {
+      "id": "115",
+      "auctionId": "32",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1du4djn7u2nndw5txjs3daw7knuxp6rmgz9v8fe"
+    },
+    {
+      "id": "116",
+      "auctionId": "33",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1wecweygydphrzc6eqe9ljdvdgmd3phw0mp3kv0"
+    },
+    {
+      "id": "117",
+      "auctionId": "33",
+      "amount": "25",
+      "price": null,
+      "bidder": "cosmos19tfzxqcd2x9me3q60nhwh8w9kkn0lgex24mrza"
+    },
+    {
+      "id": "118",
+      "auctionId": "35",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos15j2ch4a9wxfq9tnv54hepsu4vas84egkarukfw"
+    },
+    {
+      "id": "119",
+      "auctionId": "35",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1nn27deacna7y9gvw800llpacn8pljvjk6ae84u"
+    },
+    {
+      "id": "120",
+      "auctionId": "35",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos19mvz8wxpg0upgz6034z7ggj7ckxgsn670xh9pp"
+    },
+    {
+      "id": "121",
+      "auctionId": "35",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1du4djn7u2nndw5txjs3daw7knuxp6rmgz9v8fe"
+    },
+    {
+      "id": "122",
+      "auctionId": "37",
+      "amount": "10",
+      "price": null,
+      "bidder": "cosmos16v2kqgdqds3dg50prph5r5ay0ky8wdgzmx53yf"
+    },
+    {
+      "id": "123",
+      "auctionId": "37",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1hsj6nxz0utwrc955hpv7tdkzgr56xqftauc7nl"
+    },
+    {
+      "id": "124",
+      "auctionId": "37",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1zg7k9cprvah040hjw5wv9r2m4jn0kma4h6fvqc"
+    },
+    {
+      "id": "125",
+      "auctionId": "37",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1nn27deacna7y9gvw800llpacn8pljvjk6ae84u"
+    },
+    {
+      "id": "126",
+      "auctionId": "37",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos15j2ch4a9wxfq9tnv54hepsu4vas84egkarukfw"
+    },
+    {
+      "id": "127",
+      "auctionId": "38",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1du4djn7u2nndw5txjs3daw7knuxp6rmgz9v8fe"
+    },
+    {
+      "id": "128",
+      "auctionId": "40",
+      "amount": "30",
+      "price": null,
+      "bidder": "cosmos1gaq6rpt34ju6tfx4tsdts3ywcreyfurje8rzh9"
+    }
+  ],
+  "generated_at_utc": "2025-11-19T08:10:01Z",
+  "queried_height": 451
+}

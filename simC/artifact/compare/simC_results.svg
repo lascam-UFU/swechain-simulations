@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="720" viewBox="0 0 1100 720">
+  <style>
+    text {
+      font-family: "DejaVu Sans", "Helvetica", "Arial", sans-serif;
+      font-size: 12px;
+      fill: #222222;
+    }
+    .axis {
+      stroke: #333333;
+      stroke-width: 1;
+    }
+    .grid {
+      stroke: #dddddd;
+      stroke-width: 0.5;
+    }
+    .legend-label {
+      font-size: 11px;
+    }
+    .summary {
+      font-size: 11px;
+    }
+    .title {
+      font-size: 16px;
+      font-weight: bold;
+    }
+    .subtitle {
+      font-size: 12px;
+      fill: #555555;
+    }
+  </style>
+  <rect x="0" y="0" width="1100" height="720" fill="white"/>
+  <text class="title" x="550.0" y="40.0" text-anchor="middle">Simulation C — Price-only vs principal-weighted selection</text>
+  <text class="subtitle" x="550.0" y="58.0" text-anchor="middle">Effect of principal-weighted selection on coverage, winner diversity, revenue concentration, and realized outsourcing cost</text>
+  <rect x="80.0" y="90.0" width="450.0" height="225.0" fill="#f9f9fb" stroke="#e0e0e0" stroke-width="1"/>
+  <text class="subtitle" x="305.0" y="112.0" text-anchor="middle">Auction coverage: completed auctions</text>
+  <line class="axis" x1="135.00" y1="130.00" x2="135.00" y2="279.00"/>
+  <line class="axis" x1="135.00" y1="279.00" x2="506.00" y2="279.00"/>
+  <line class="grid" x1="135.00" y1="279.00" x2="506.00" y2="279.00"/>
+  <text x="129.00" y="283.00" text-anchor="end">0%</text>
+  <line class="grid" x1="135.00" y1="204.50" x2="506.00" y2="204.50"/>
+  <text x="129.00" y="208.50" text-anchor="end">50%</text>
+  <line class="grid" x1="135.00" y1="130.00" x2="506.00" y2="130.00"/>
+  <text x="129.00" y="134.00" text-anchor="end">100%</text>
+  <rect x="205.49" y="175.23" width="81.62" height="103.77" fill="#1f77b4" fill-opacity="0.9"/>
+  <rect x="353.89" y="204.50" width="81.62" height="74.50" fill="#ff7f0e" fill-opacity="0.9"/>
+  <text x="246.30" y="295.00" text-anchor="middle">Price-only selection</text>
+  <text x="394.70" y="295.00" text-anchor="middle">Principal-weighted selection</text>
+  <text x="246.30" y="169.23" text-anchor="middle">69.6%</text>
+  <text x="394.70" y="198.50" text-anchor="middle">50.0%</text>
+  <rect x="570.0" y="90.0" width="450.0" height="225.0" fill="#f9f9fb" stroke="#e0e0e0" stroke-width="1"/>
+  <text class="subtitle" x="795.0" y="112.0" text-anchor="middle">Winner diversity: share of bidders with at least one win</text>
+  <line class="axis" x1="625.00" y1="130.00" x2="625.00" y2="279.00"/>
+  <line class="axis" x1="625.00" y1="279.00" x2="996.00" y2="279.00"/>
+  <line class="grid" x1="625.00" y1="279.00" x2="996.00" y2="279.00"/>
+  <text x="619.00" y="283.00" text-anchor="end">0%</text>
+  <line class="grid" x1="625.00" y1="204.50" x2="996.00" y2="204.50"/>
+  <text x="619.00" y="208.50" text-anchor="end">50%</text>
+  <line class="grid" x1="625.00" y1="130.00" x2="996.00" y2="130.00"/>
+  <text x="619.00" y="134.00" text-anchor="end">100%</text>
+  <rect x="695.49" y="137.45" width="81.62" height="141.55" fill="#1f77b4" fill-opacity="0.9"/>
+  <rect x="843.89" y="137.45" width="81.62" height="141.55" fill="#ff7f0e" fill-opacity="0.9"/>
+  <text x="736.30" y="295.00" text-anchor="middle">Price-only selection</text>
+  <text x="884.70" y="295.00" text-anchor="middle">Principal-weighted selection</text>
+  <text x="736.30" y="131.45" text-anchor="middle">95.0%</text>
+  <text x="884.70" y="131.45" text-anchor="middle">95.0%</text>
+  <rect x="80.0" y="355.0" width="450.0" height="225.0" fill="#f9f9fb" stroke="#e0e0e0" stroke-width="1"/>
+  <text class="subtitle" x="305.0" y="377.0" text-anchor="middle">Revenue concentration: Gini of winner revenue</text>
+  <line class="axis" x1="135.00" y1="395.00" x2="135.00" y2="544.00"/>
+  <line class="axis" x1="135.00" y1="544.00" x2="506.00" y2="544.00"/>
+  <line class="grid" x1="135.00" y1="544.00" x2="506.00" y2="544.00"/>
+  <text x="129.00" y="548.00" text-anchor="end">0.00</text>
+  <line class="grid" x1="135.00" y1="469.50" x2="506.00" y2="469.50"/>
+  <text x="129.00" y="473.50" text-anchor="end">0.20</text>
+  <line class="grid" x1="135.00" y1="395.00" x2="506.00" y2="395.00"/>
+  <text x="129.00" y="399.00" text-anchor="end">0.39</text>
+  <rect x="205.49" y="414.03" width="81.62" height="129.97" fill="#1f77b4" fill-opacity="0.9"/>
+  <rect x="353.89" y="408.55" width="81.62" height="135.45" fill="#ff7f0e" fill-opacity="0.9"/>
+  <text x="246.30" y="560.00" text-anchor="middle">Price-only selection</text>
+  <text x="394.70" y="560.00" text-anchor="middle">Principal-weighted selection</text>
+  <text x="246.30" y="408.03" text-anchor="middle">0.34</text>
+  <text x="394.70" y="402.55" text-anchor="middle">0.36</text>
+  <rect x="570.0" y="355.0" width="450.0" height="225.0" fill="#f9f9fb" stroke="#e0e0e0" stroke-width="1"/>
+  <text class="subtitle" x="795.0" y="377.0" text-anchor="middle">Realized cost: mean cost per completed task (token per task)</text>
+  <line class="axis" x1="625.00" y1="395.00" x2="625.00" y2="544.00"/>
+  <line class="axis" x1="625.00" y1="544.00" x2="996.00" y2="544.00"/>
+  <line class="grid" x1="625.00" y1="544.00" x2="996.00" y2="544.00"/>
+  <text x="619.00" y="548.00" text-anchor="end">0.00</text>
+  <line class="grid" x1="625.00" y1="469.50" x2="996.00" y2="469.50"/>
+  <text x="619.00" y="473.50" text-anchor="end">12.13</text>
+  <line class="grid" x1="625.00" y1="395.00" x2="996.00" y2="395.00"/>
+  <text x="619.00" y="399.00" text-anchor="end">24.26</text>
+  <rect x="695.49" y="408.55" width="81.62" height="135.45" fill="#1f77b4" fill-opacity="0.9"/>
+  <rect x="843.89" y="447.59" width="81.62" height="96.41" fill="#ff7f0e" fill-opacity="0.9"/>
+  <text x="736.30" y="560.00" text-anchor="middle">Price-only selection</text>
+  <text x="884.70" y="560.00" text-anchor="middle">Principal-weighted selection</text>
+  <text x="736.30" y="402.55" text-anchor="middle">22.05</text>
+  <text x="884.70" y="441.59" text-anchor="middle">15.69</text>
+  <rect x="80.0" y="590.0" width="940.0" height="182.0" rx="7" ry="7" fill="#f5f5f7" stroke="#cccccc" stroke-width="1"/>
+  <text class="summary" x="100.0" y="616.0" text-anchor="start" font-weight="bold">Trial Summary and Interpretation</text>
+  <rect x="104.00" y="624.00" width="14" height="10" fill="#1f77b4" stroke="#111111" stroke-width="0.5"/>
+  <text class="summary" x="126.00" y="632.00" text-anchor="start">Price-only selection (baseline condition)</text>
+  <rect x="404.00" y="624.00" width="14" height="10" fill="#ff7f0e" stroke="#111111" stroke-width="0.5"/>
+  <text class="summary" x="426.00" y="632.00" text-anchor="start">Principal-weighted selection (intervention condition)</text>
+  <text class="summary" x="104.0" y="652.0" text-anchor="start">Price-only selection (baseline trial): 56 auctions (39 with bids), 129 bids.</text>
+  <text class="summary" x="104.0" y="668.0" text-anchor="start">Principal-weighted selection (intervention trial): 72 auctions (36 with bids), 121 bids.</text>
+  <text class="summary" x="104.0" y="684.0" text-anchor="start">Completion (cleared auctions): 69.6% → 50.0%.</text>
+  <text class="summary" x="104.0" y="700.0" text-anchor="start">Winner diversity (share of bidders with at least one win): 95.0% → 95.0%.</text>
+  <text class="summary" x="104.0" y="716.0" text-anchor="start">Revenue concentration (winner revenue Gini): 0.343 → 0.357.</text>
+  <text class="summary" x="104.0" y="732.0" text-anchor="start">Mean cost per completed task: 22.05 → 15.69 tokens per completed task.</text>
+  <text class="summary" x="104.0" y="748.0" text-anchor="start">In this trial, principal-weighted selection is associated with lower prices but also fewer cleared auctions than price-only selection.</text>
+</svg>

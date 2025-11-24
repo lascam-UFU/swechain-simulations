@@ -1,0 +1,243 @@
+
+<div class="panel-card">
+  <header>
+    <div>Bid Distribution</div>
+    <div class="ctrl" style="gap:10px;flex-wrap:wrap">
+      <label style="display:flex;align-items:center;gap:6px">
+        View
+        <select id="p6-view">
+          <option value="hist" selected>Histogram</option>
+          <option value="avg">Avg by Bidder</option>
+          <option value="scatter">PnL vs #Bids</option>
+        </select>
+      </label>
+      <label style="display:flex;align-items:center;gap:6px" id="p6-bins-wrap">
+        Bins
+        <select id="p6-bins">
+          <option>10</option><option selected>20</option><option>30</option><option>40</option><option>60</option>
+        </select>
+      </label>
+      <label style="display:flex;align-items:center;gap:6px">
+        Time
+        <select id="p6-window">
+          <option value="all" selected>All</option>
+          <option value="24h">24h</option>
+          <option value="6h">6h</option>
+          <option value="1h">1h</option>
+          <option value="15m">15m</option>
+        </select>
+      </label>
+      <label style="display:flex;align-items:center;gap:6px">
+        Filter
+        <input id="p6-q" placeholder="Bidder name/address…" style="border:2px solid var(--ink);padding:4px 8px;width:220px"/>
+      </label>
+    </div>
+  </header>
+
+  <div class="body">
+    <div id="p6-wrap" style="display:flex;flex-direction:column;flex:1;min-height:0">
+      <div id="p6-chart" style="flex:1 1 auto;min-height:280px;border:2px solid var(--ink);background:#fff;position:relative">
+        <svg id="p6-svg" viewBox="0 0 900 380" style="width:100%;height:100%"></svg>
+        <div id="p6-tip" class="tooltip" style="display:none"></div>
+      </div>
+      <div id="p6-note" style="padding-top:6px;color:var(--muted);font-size:12px"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const ddView  = document.getElementById('p6-view');
+  const ddBins  = document.getElementById('p6-bins');
+  const binsWrap= document.getElementById('p6-bins-wrap');
+  const ddWin   = document.getElementById('p6-window');
+  const inQ     = document.getElementById('p6-q');
+
+  const svg  = d3.select('#p6-svg');
+  const tip  = d3.select('#p6-tip');
+  const note = document.getElementById('p6-note');
+
+  let Graph = null, Metrics = null;
+
+  [ddView, ddBins, ddWin].forEach(el => el.addEventListener('change', draw));
+  inQ.addEventListener('input', draw);
+
+  function nowSec(){ return Math.floor(Date.now()/1000); }
+  function winSec(val){
+    if(val==='15m') return 15*60;
+    if(val==='1h') return 3600;
+    if(val==='6h') return 6*3600;
+    if(val==='24h') return 24*3600;
+    return Infinity; // all
+  }
+  function esc(s){ return (s==null?'':String(s)).replace(/[&<>\"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+  function fmt(n){ n=+n||0; const a=Math.abs(n); if(a>=1e6) return (n/1e6).toFixed(2)+'M'; if(a>=1e3) return (n/1e3).toFixed(2)+'k'; return n.toFixed(2); }
+  function short(a){ return a && a.length>16 ? a.slice(0,10)+'…'+a.slice(-6) : (a||''); }
+  function labelOf(addr){
+    const n = (Graph?.nodes||[]).find(n => n.type==='agent' && n.id===addr);
+    return n ? (n.label || n.meta?.name || addr) : addr;
+  }
+
+  function filteredBids(){
+    if (!Graph) return [];
+    const w = winSec(ddWin.value);
+    const t0 = nowSec() - w;
+
+    const q = inQ.value.trim().toLowerCase();
+
+    return (Graph.links||[])
+      .filter(e => e.rel==='bid' && e.meta && e.meta.amount != null)
+      .filter(e => {
+        const ts = +e.meta.ts || 0;
+        if (w !== Infinity && ts < t0) return false;
+        if (!q) return true;
+        const bidder = typeof e.target === 'object' ? e.target.id : String(e.target);
+        const label = labelOf(bidder).toLowerCase();
+        return bidder.toLowerCase().includes(q) || label.includes(q);
+      })
+      .map(e => {
+        const bidder = typeof e.target === 'object' ? e.target.id : String(e.target);
+        return { bidder, amount: +e.meta.amount || 0, ts: +e.meta.ts || 0 };
+      });
+  }
+
+  function draw(){
+    svg.selectAll('*').remove();
+
+    const bids = filteredBids();
+    const w = 900, h = 380, pad = {l:60,r:20,t:20,b:40};
+    svg.attr('viewBox', `0 0 ${w} ${h}`);
+
+    const view = ddView.value;
+    binsWrap.style.display = (view==='hist') ? '' : 'none';
+
+    if (view === 'hist'){
+      // histogram of bid amounts
+      const vals = bids.map(b => b.amount).filter(v => v>0);
+      if (!vals.length){ blank('No bids'); return; }
+      const binsN = parseInt(ddBins.value,10)||20;
+
+      const x = d3.scaleLinear().domain([0, d3.max(vals)||1]).nice().range([pad.l, w-pad.r]);
+      const bins = d3.bin().domain(x.domain()).thresholds(binsN)(vals);
+      const y = d3.scaleLinear().domain([0, d3.max(bins,d=>d.length)||1]).nice().range([h-pad.b, pad.t]);
+
+      const ax = d3.axisBottom(x).ticks(8);
+      const ay = d3.axisLeft(y).ticks(6);
+      svg.append('g').attr('transform',`translate(0,${h-pad.b})`).call(ax);
+      svg.append('g').attr('transform',`translate(${pad.l},0)`).call(ay);
+
+      const g = svg.append('g');
+      g.selectAll('rect.bin').data(bins).enter().append('rect')
+        .attr('class','bin')
+        .attr('x', d => Math.max(pad.l, x(d.x0)+1))
+        .attr('y', d => y(d.length))
+        .attr('width', d => Math.max(0, x(d.x1)-x(d.x0)-1))
+        .attr('height', d => (h-pad.b) - y(d.length))
+        .attr('fill', '#2f5cf1')
+        .attr('fill-opacity', 0.25)
+        .attr('stroke', 'currentColor')
+        .on('mouseenter', (ev,d)=> showTip(ev, {range:`${fmt(d.x0)} - ${fmt(d.x1)}`, count:d.length}))
+        .on('mousemove', moveTip)
+        .on('mouseleave', hideTip);
+
+      note.textContent = `Histogram of ${vals.length} bids • bins=${binsN}`;
+      return;
+    }
+
+    if (view === 'avg'){
+      // average bid size by bidder (top 20)
+      const agg = {};
+      for (const b of bids){
+        const k = b.bidder;
+        if (!agg[k]) agg[k] = {sum:0,n:0};
+        agg[k].sum += b.amount; agg[k].n++;
+      }
+      let rows = Object.entries(agg).map(([addr,v]) => ({addr, avg: v.sum/Math.max(1,v.n), n:v.n}));
+      rows.sort((a,b)=> b.avg - a.avg);
+      rows = rows.slice(0, 20);
+      if (!rows.length){ blank('No bids'); return; }
+
+      const x = d3.scaleLinear().domain([0, d3.max(rows,d=>d.avg)||1]).nice().range([pad.l, w-pad.r]);
+      const y = d3.scaleBand().domain(rows.map(r=>r.addr)).range([pad.t, h-pad.b]).padding(0.12);
+
+      const ax = d3.axisBottom(x).ticks(6);
+      const ay = d3.axisLeft(y).tickFormat(addr => labelOf(addr));
+      svg.append('g').attr('transform',`translate(0,${h-pad.b})`).call(ax);
+      svg.append('g').attr('transform',`translate(${pad.l},0)`).call(ay);
+
+      svg.append('g').selectAll('rect.bar').data(rows).enter().append('rect')
+        .attr('class','bar')
+        .attr('x', x(0))
+        .attr('y', r => y(r.addr))
+        .attr('width', r => Math.max(1, x(r.avg)-x(0)))
+        .attr('height', y.bandwidth())
+        .attr('fill', '#2f5cf1')
+        .on('mouseenter', (ev,r)=> showTip(ev, {bidder:labelOf(r.addr), avg:fmt(r.avg), count:r.n}))
+        .on('mousemove', moveTip)
+        .on('mouseleave', hideTip);
+
+      note.textContent = `Top ${rows.length} bidders by average bid size`;
+      return;
+    }
+
+    // scatter: PnL vs #bids per agent
+    const agents = (Graph?.nodes||[]).filter(n => n.type==='agent') || [];
+    const bidN = {};
+    for (const b of bids) bidN[b.bidder] = (bidN[b.bidder]||0)+1;
+
+    const pts = agents.map(a => ({
+      addr: a.id,
+      name: a.label || a.meta?.name || a.id,
+      pnl: +a.meta?.pnl || 0,
+      n: bidN[a.id] || 0
+    })).filter(p => p.n>0 || p.pnl!==0);
+
+    if (!pts.length){ blank('No agent points'); return; }
+
+    const x = d3.scaleLinear().domain([0, d3.max(pts,d=>d.n)||1]).nice().range([pad.l, w-pad.r]);
+    const y = d3.scaleLinear().domain(d3.extent(pts,d=>d.pnl)).nice().range([h-pad.b, pad.t]);
+
+    svg.append('g').attr('transform',`translate(0,${h-pad.b})`).call(d3.axisBottom(x).ticks(8));
+    svg.append('g').attr('transform',`translate(${pad.l},0)`).call(d3.axisLeft(y).ticks(6));
+
+    svg.append('g').selectAll('circle.pt').data(pts).enter().append('circle')
+      .attr('class','pt')
+      .attr('r', 3.2)
+      .attr('cx', d => x(d.n))
+      .attr('cy', d => y(d.pnl))
+      .attr('fill', '#2f5cf1')
+      .attr('fill-opacity', 0.8)
+      .on('mouseenter', (ev,d)=> showTip(ev, {agent:d.name, bids:d.n, pnl:fmt(d.pnl)}))
+      .on('mousemove', moveTip)
+      .on('mouseleave', hideTip);
+
+    note.textContent = `Agents: ${pts.length} • PnL vs #bids`;
+  }
+
+  function blank(msg){
+    svg.append('text').attr('x',16).attr('y',24).attr('font-size',14).text(msg||'—');
+    note.textContent = msg || '';
+  }
+
+  function moveTip(ev){
+    const r = document.getElementById('p6-chart').getBoundingClientRect();
+    tip.style('left', (ev.clientX - r.left + 12) + 'px')
+       .style('top',  (ev.clientY - r.top  + 12) + 'px');
+  }
+  function showTip(ev, obj){
+    const rows = Object.entries(obj||{}).map(([k,v])=> `<div><strong>${esc(k)}</strong>: ${esc(v)}</div>`).join('');
+    tip.style('display','block').html(rows);
+    moveTip(ev);
+  }
+  function hideTip(){ tip.style('display','none'); }
+
+  // subscribe to shared bus
+  window.addEventListener('engine:data', (ev) => {
+    Graph = ev.detail?.graph || Graph;
+    Metrics = ev.detail?.metrics || Metrics;
+    draw();
+  });
+
+  draw();
+})();
+</script>
